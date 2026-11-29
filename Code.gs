@@ -440,28 +440,64 @@ function recDue(r, ym) {
   var d = Math.min(Math.max(1, Math.round(num(r.day)) || 1), last);
   return Math.round(Date.UTC(y, m - 1, d) / DAYMS);
 }
-/* 每一期（月）的狀態：從開始月份到本月；本月已繳就多顯示下個月 */
+/* ── 13.12：每月或每年繳、總期數、已繳期數（不補記）、總金額自動分期（零頭放第一期或最後一期）── */
+function recStep(r) { return r && r.freq === 'year' ? 12 : 1; }
+function recN(r) { var n = Math.round(num(r && r.periodsTotal)); return n > 0 ? n : 0; }
+function recPaidBefore(r) { var k = Math.round(num(r && r.paidBefore)); return k > 0 ? k : 0; }
+function recStart(r, T) { return /^\d{4}-\d{2}$/.test(r.startMonth || '') ? r.startMonth : ymOf(T); }
+/* 最後一期的月份：有總期數就自動算，沒有就用手動填的 endMonth */
+function recEndMonth(r) {
+  var n = recN(r), k = recPaidBefore(r);
+  if (n && /^\d{4}-\d{2}$/.test(r.startMonth || '')) return n > k ? ymAdd(r.startMonth, (n - k - 1) * recStep(r)) : ymAdd(r.startMonth, -recStep(r));
+  return /^\d{4}-\d{2}$/.test(r.endMonth || '') ? r.endMonth : null;
+}
+/* 這個月份是第幾期（從 1 開始；已繳的期數也算進去） */
+function recNo(r, ym) {
+  var s = r.startMonth || ym, m = (+ym.slice(0, 4) - +s.slice(0, 4)) * 12 + (+ym.slice(5, 7) - +s.slice(5, 7));
+  return recPaidBefore(r) + 1 + Math.floor(m / recStep(r));
+}
+/* 第 no 期的金額：有總金額就平均分，零頭放第一期或最後一期 */
+function splitAmount(total, n, no, cur, rem) {
+  var unit = cur === 'AUD' ? 100 : 1, t = Math.round(num(total) * unit);
+  var base = Math.floor(t / n), extra = t - base * n;
+  var mine = base + ((rem === 'last' ? no === n : no === 1) ? extra : 0);
+  return mine / unit;
+}
+function recAmount(r, ym) {
+  var n = recN(r), cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
+  if (n && num(r.total) > 0) return splitAmount(r.total, n, recNo(r, ym), cur, r.rem);
+  return num(r.amount);
+}
+/* 每一期的狀態：從開始月份到本月；本月已繳就多顯示下一期 */
 function recStatus(r, txs, T) {
-  var cur = ymOf(T), start = /^\d{4}-\d{2}$/.test(r.startMonth || '') ? r.startMonth : cur;
-  var endM = /^\d{4}-\d{2}$/.test(r.endMonth || '') ? r.endMonth : null;
+  var cur = ymOf(T), start = recStart(r, T), step = recStep(r);
+  var endM = recEndMonth(r);
   var lead = Math.max(0, Math.round(num(r.lead)));
   var paidBy = {};
   txs.forEach(function (t) { if (t.recurringId === r.id && t.period) paidBy[t.period] = t; });
   var periods = [], unpaid = [];
-  var last = cur < start ? start : cur;
-  for (var ym = start; ym <= last; ym = ymAdd(ym, 1)) {
+  var last = cur < start ? start : cur, lastYm = null;
+  for (var ym = start; ym <= last; ym = ymAdd(ym, step)) {
     if (endM && ym > endM) break;
     var due = recDue(r, ym), tx = paidBy[ym] || null;
-    var p = { ym: ym, due: due, daysLeft: due - T, remindFrom: due - lead, paid: tx };
-    periods.push(p);
+    var p = { ym: ym, due: due, daysLeft: due - T, remindFrom: due - lead, paid: tx, no: recNo(r, ym), amount: recAmount(r, ym) };
+    periods.push(p); lastYm = ym;
     if (!tx) unpaid.push(p);
   }
   var next = unpaid[0] || null;
   if (!next) {
-    var nym = ymAdd(last, 1);
-    if (!(endM && nym > endM)) { var nd = recDue(r, nym); next = { ym: nym, due: nd, daysLeft: nd - T, remindFrom: nd - lead, paid: null }; }
+    var nym = lastYm ? ymAdd(lastYm, step) : start;
+    if (!(endM && nym > endM)) { var nd = recDue(r, nym); next = { ym: nym, due: nd, daysLeft: nd - T, remindFrom: nd - lead, paid: null, no: recNo(r, nym), amount: recAmount(r, nym) }; }
   }
-  return { periods: periods, unpaid: unpaid, next: next, lead: lead, ended: !!(endM && cur > endM && !unpaid.length) };
+  // 期數摘要（有總期數才有）：已繳 = 之前已繳 + App 裡記過的；剩餘金額 = 還沒繳的每一期加起來
+  var n = recN(r), info = null;
+  if (n) {
+    var paidCnt = recPaidBefore(r) + periods.filter(function (q) { return q.paid; }).length;
+    var remain = 0;
+    for (var no = 1, y2 = start; y2 && (!endM || y2 <= endM); no++, y2 = ymAdd(y2, step)) { if (!paidBy[y2]) remain += recAmount(r, y2); if (no > 1200) break; }
+    info = { total: n, paid: Math.min(n, paidCnt), left: Math.max(0, n - paidCnt), remain: rround2(remain) };
+  }
+  return { periods: periods, unpaid: unpaid, next: next, lead: lead, ended: !!(endM && cur > endM && !unpaid.length), info: info, endM: endM };
 }
 function buildRecurringReminders(recs, txs, T) {
   var out = [];
@@ -470,11 +506,59 @@ function buildRecurringReminders(recs, txs, T) {
     var st = recStatus(r, txs, T), cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
     st.unpaid.forEach(function (p) {
       if (T < p.remindFrom) return;
-      var amt = cmoney(r.amount, cur), mo = (+p.ym.slice(5, 7)) + ' 月';
+      var amt = cmoney(p.amount, cur), mo = (+p.ym.slice(5, 7)) + ' 月' + (st.info ? '（第 ' + p.no + '/' + st.info.total + ' 期）' : '');
+      var every = r.freq === 'year' ? '每年 ' + (+p.ym.slice(5, 7)) + ' 月 ' + r.day + ' 號' : '每月 ' + r.day + ' 號';
       if (p.daysLeft < 0) out.push({ level: 'overdue', title: '已逾期 ' + (-p.daysLeft) + ' 天：' + r.name + ' ' + amt, detail: mo + '份 · 應繳日 ' + mdw(p.due) });
-      else if (p.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + r.name + ' ' + amt, detail: mo + '份 · 每月 ' + r.day + ' 號' });
+      else if (p.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + r.name + ' ' + amt, detail: mo + '份 · ' + every });
       else out.push({ level: 'soon', title: (p.daysLeft === 1 ? '明天要繳：' : p.daysLeft + ' 天後要繳：') + r.name + ' ' + amt, detail: mo + '份 · 應繳日 ' + mdw(p.due) });
     });
+  });
+  return out;
+}
+
+/* ── 13.12：信用卡結帳日 / 繳款日、帳單金額、分期 ── */
+var CC_NOT_CHARGE = { '收入': 1, '內部轉帳': 1, '信用卡費': 1, '代墊回款': 1, '押金退回': 1, '換匯': 1 };
+function dayIn(ym, day) {
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return Math.round(Date.UTC(y, m - 1, Math.min(Math.max(1, Math.round(num(day)) || 1), last)) / DAYMS);
+}
+function ccInfo(db, card) { var i = db && db.settings && db.settings.ccInfo && db.settings.ccInfo[card]; return i && num(i.stmt) >= 1 && num(i.due) >= 1 ? i : null; }
+/* ym 月的帳單：結帳日、繳款日（繳款日比結帳日小 → 下個月） */
+function ccStmt(info, ym) {
+  var s = dayIn(ym, info.stmt), dm = num(info.due) > num(info.stmt) ? ym : ymAdd(ym, 1);
+  return { ym: ym, from: dayIn(ymAdd(ym, -1), info.stmt) + 1, to: s, due: dayIn(dm, info.due) };
+}
+/* 最近一期已經結帳的帳單月份 */
+function ccLastStmtYm(info, T) { var ym = ymOf(T); return dayIn(ym, info.stmt) <= T ? ym : ymAdd(ym, -1); }
+/* 帳單金額：這段期間刷這張卡的消費（含分期），不含繳卡費 */
+function ccCharges(txs, card, from, to) {
+  var sum = 0, inst = 0;
+  (txs || []).forEach(function (t) {
+    if (t.payMethod !== card || CC_NOT_CHARGE[t.cat]) return;
+    var d = d2n(t.date); if (d == null || d < from || d > to) return;
+    var a = num(t.amount); sum += a; if (t.instId) inst += a;
+  });
+  return { total: rround2(sum), inst: rround2(inst) };
+}
+/* 這期帳單繳了沒：有標這期的信用卡費，或結帳日之後到繳款日之間有繳這張卡 */
+function ccPaidFor(txs, card, st) {
+  return (txs || []).filter(function (t) {
+    if (t.cat !== '信用卡費' || t.ccCard !== card) return false;
+    if (t.ccStmt) return t.ccStmt === st.ym;
+    var d = d2n(t.date); return d != null && d > st.to && d <= st.due + 10;
+  });
+}
+function buildCardReminders(db, T) {
+  var out = [], s = db && db.settings || {};
+  (s.creditCards || []).forEach(function (card) {
+    var info = ccInfo(db, card); if (!info) return;
+    var st = ccStmt(info, ccLastStmtYm(info, T)), bill = ccCharges(db.transactions, card, st.from, st.to);
+    if (!(bill.total > 0) || ccPaidFor(db.transactions, card, st).length) return;
+    var left = st.due - T, amt = cmoney(bill.total, 'TWD'), mo = (+st.ym.slice(5, 7)) + ' 月帳單';
+    if (left > 3) return;
+    if (left < 0) out.push({ level: 'overdue', title: '已逾期 ' + (-left) + ' 天：' + card + ' ' + amt, detail: mo + ' · 繳款日 ' + mdw(st.due) });
+    else if (left === 0) out.push({ level: 'due', title: '今天要繳卡費：' + card + ' ' + amt, detail: mo + '（' + md(st.from) + '–' + md(st.to) + '）' });
+    else out.push({ level: 'soon', title: (left === 1 ? '明天要繳卡費：' : left + ' 天後要繳卡費：') + card + ' ' + amt, detail: mo + ' · 繳款日 ' + mdw(st.due) });
   });
   return out;
 }
@@ -482,7 +566,8 @@ function buildRecurringReminders(recs, txs, T) {
 function buildAllReminders(db, T) {
   var rent = db && db.rent ? db.rent : { contracts: [], payments: [] };
   var out = buildReminders(rent.contracts || [], rent.payments || [], T)
-    .concat(buildRecurringReminders(db && db.recurring || [], db && db.transactions || [], T));
+    .concat(buildRecurringReminders(db && db.recurring || [], db && db.transactions || [], T))
+    .concat(buildCardReminders(db || {}, T));
   var rank = { overdue: 0, due: 1, soon: 2, end: 3, bond: 4 };
   out.sort(function (x, y) { return rank[x.level] - rank[y.level]; });
   return out;

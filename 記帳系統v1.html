@@ -579,6 +579,27 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 .adv-amt,.kpi b,.sum-val,.big{white-space:nowrap;overflow:hidden}
 .rp .kpi b,.rp .big{white-space:nowrap;overflow:hidden}
 
+/* ---------- 13.12：信用卡 ---------- */
+.cc-date-row{gap:8px;flex-wrap:wrap}
+.cc-date-row .cc-name{flex:1;min-width:110px;font-size:13.5px;font-weight:700}
+.cc-date-row label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);font-weight:700}
+.cc-date-row input{width:72px;height:38px;text-align:center;padding:0 6px!important}
+.cc-card{padding:14px 16px}
+.cc-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cc-head b{font-size:15px}
+.cc-head small{color:var(--dim);font-size:11.5px;font-weight:700}
+.cc-bill{display:flex;align-items:center;gap:10px;justify-content:space-between;cursor:pointer;padding:4px 0 8px}
+.cc-bill small{display:block;color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.45}
+.cc-bill .big{font-size:24px;font-weight:800;margin:2px 0}
+.cc-bill .pill{flex:none}
+.cc-warn{font-size:12px;color:var(--amb);font-weight:700;line-height:1.5;margin:0 0 8px}
+.cc-pay{width:100%;margin:10px 0 2px}
+.cc-sub{font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:800;margin:12px 0 4px}
+.cc-inst{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.cc-inst b{font-size:13.5px}
+.cc-inst small{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.cc-add{width:100%;margin-top:10px;font-size:12.5px;height:38px}
+#tx-inst-detail .seg button{font-size:13px}
 /* ---------- 13.11：設定頁區塊收合 ---------- */
 #page-settings .card.fold.collapsed > :not(:first-child){display:none!important}
 #page-settings .fold-head{display:flex;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -624,7 +645,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.11 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.12 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -651,7 +672,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.11 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.12 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -688,6 +709,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 <!-- ══ 總覽 ══ -->
 <div id="page-overview" class="page active">
   <div id="ov-content"></div>
+  <div id="ov-cards"></div>
 </div>
 
 <!-- ══ 明細 ══ -->
@@ -787,6 +809,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
       <input id="new-cc" placeholder="新增信用卡名稱">
       <button class="btn btn-ghost" onclick="addCC()">新增</button>
     </div>
+    <div id="set-cc-dates"></div>
   </div>
   <div class="card">
     <div class="card-title">澳幣銀行帳戶</div>
@@ -902,6 +925,19 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
     <div class="fg full" id="tx-sub-grp" style="display:none;">
       <label class="fl">小類（選填）</label>
       <div class="chips-row" id="tx-sub"></div>
+    </div>
+    <div class="fg full" id="tx-inst-grp" style="display:none;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;">
+        <input type="checkbox" id="tx-inst-check" onchange="renderInstOption()" style="width:16px;height:16px;flex-shrink:0;">
+        <span>分期付款（金額填總價，每個月結帳日自動記當期）</span>
+      </label>
+      <div id="tx-inst-detail" style="display:none;margin-top:10px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label class="fl" style="margin:0">分幾期</label><input type="number" inputmode="numeric" id="tx-inst-n" value="6" min="2" max="120" style="width:80px" oninput="instHint()">
+          <div class="seg" style="flex:1;min-width:200px"><button type="button" data-irem="first" class="on" onclick="pickInstRem('first')">零頭放第一期</button><button type="button" data-irem="last" onclick="pickInstRem('last')">零頭放最後一期</button></div>
+        </div>
+        <div class="text-muted" id="tx-inst-hint" style="margin-top:8px;line-height:1.5"></div>
+      </div>
     </div>
     <div class="fg full" id="tx-item-grp">
       <label class="fl">說明</label>
@@ -1524,7 +1560,7 @@ function renderOverview(){
   if(dues.length){
     html += `<div class="sec" style="margin-top:4px"><h3>待繳</h3><span>${dues.length} 項</span></div><div class="list" style="margin-bottom:14px">` + dues.map(d=>{
       const when = d.daysLeft<0 ? `<span class="due-when" style="color:var(--red)">逾期 ${-d.daysLeft} 天</span>` : d.daysLeft===0 ? `<span class="due-when" style="color:var(--amb)">今天</span>` : `<span class="due-when" style="color:var(--yel)">${d.daysLeft} 天後</span>`;
-      const act = d.kind==='rent' ? `goRentPay('${d.id}')` : `goRecPay('${d.id}','${d.ym}')`;
+      const act = d.kind==='rent' ? `goRentPay('${d.id}')` : d.kind==='card' ? `openCardPay('${escH(d.id)}','${d.ym}')` : `goRecPay('${d.id}','${d.ym}')`;
       return `<div class="arow due-row" style="--c1:${d.daysLeft<0?'var(--red)':'var(--amb)'}">
         <div class="ai">${md(d.due)}</div>
         <div class="an">${escH(d.name)} · ${d.amount}<div style="font-size:12px;color:var(--mut);font-weight:600;margin-top:2px">${d.sub}</div></div>
@@ -2109,6 +2145,7 @@ function renameItem(key, idx){
     DB.rent.payments.forEach(p=>{ if(p.acct===old) p.acct = nv; });
     if(DB.rent.lastAcct===old) DB.rent.lastAcct = nv;
     DB.recurring.forEach(r=>{ if(r.account===old) r.account = nv; });
+    if(key==='ccs') moveCardMeta(old, nv);
     const mk = key==='tw-banks'?'initTWBanks':key==='au-banks'?'initAUBanks':'initCC';
     if(s[mk] && Object.prototype.hasOwnProperty.call(s[mk], old)){ s[mk][nv] = s[mk][old]; delete s[mk][old]; }
   }
@@ -3002,28 +3039,64 @@ function recDue(r, ym) {
   var d = Math.min(Math.max(1, Math.round(num(r.day)) || 1), last);
   return Math.round(Date.UTC(y, m - 1, d) / DAYMS);
 }
-/* 每一期（月）的狀態：從開始月份到本月；本月已繳就多顯示下個月 */
+/* ── 13.12：每月或每年繳、總期數、已繳期數（不補記）、總金額自動分期（零頭放第一期或最後一期）── */
+function recStep(r) { return r && r.freq === 'year' ? 12 : 1; }
+function recN(r) { var n = Math.round(num(r && r.periodsTotal)); return n > 0 ? n : 0; }
+function recPaidBefore(r) { var k = Math.round(num(r && r.paidBefore)); return k > 0 ? k : 0; }
+function recStart(r, T) { return /^\d{4}-\d{2}$/.test(r.startMonth || '') ? r.startMonth : ymOf(T); }
+/* 最後一期的月份：有總期數就自動算，沒有就用手動填的 endMonth */
+function recEndMonth(r) {
+  var n = recN(r), k = recPaidBefore(r);
+  if (n && /^\d{4}-\d{2}$/.test(r.startMonth || '')) return n > k ? ymAdd(r.startMonth, (n - k - 1) * recStep(r)) : ymAdd(r.startMonth, -recStep(r));
+  return /^\d{4}-\d{2}$/.test(r.endMonth || '') ? r.endMonth : null;
+}
+/* 這個月份是第幾期（從 1 開始；已繳的期數也算進去） */
+function recNo(r, ym) {
+  var s = r.startMonth || ym, m = (+ym.slice(0, 4) - +s.slice(0, 4)) * 12 + (+ym.slice(5, 7) - +s.slice(5, 7));
+  return recPaidBefore(r) + 1 + Math.floor(m / recStep(r));
+}
+/* 第 no 期的金額：有總金額就平均分，零頭放第一期或最後一期 */
+function splitAmount(total, n, no, cur, rem) {
+  var unit = cur === 'AUD' ? 100 : 1, t = Math.round(num(total) * unit);
+  var base = Math.floor(t / n), extra = t - base * n;
+  var mine = base + ((rem === 'last' ? no === n : no === 1) ? extra : 0);
+  return mine / unit;
+}
+function recAmount(r, ym) {
+  var n = recN(r), cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
+  if (n && num(r.total) > 0) return splitAmount(r.total, n, recNo(r, ym), cur, r.rem);
+  return num(r.amount);
+}
+/* 每一期的狀態：從開始月份到本月；本月已繳就多顯示下一期 */
 function recStatus(r, txs, T) {
-  var cur = ymOf(T), start = /^\d{4}-\d{2}$/.test(r.startMonth || '') ? r.startMonth : cur;
-  var endM = /^\d{4}-\d{2}$/.test(r.endMonth || '') ? r.endMonth : null;
+  var cur = ymOf(T), start = recStart(r, T), step = recStep(r);
+  var endM = recEndMonth(r);
   var lead = Math.max(0, Math.round(num(r.lead)));
   var paidBy = {};
   txs.forEach(function (t) { if (t.recurringId === r.id && t.period) paidBy[t.period] = t; });
   var periods = [], unpaid = [];
-  var last = cur < start ? start : cur;
-  for (var ym = start; ym <= last; ym = ymAdd(ym, 1)) {
+  var last = cur < start ? start : cur, lastYm = null;
+  for (var ym = start; ym <= last; ym = ymAdd(ym, step)) {
     if (endM && ym > endM) break;
     var due = recDue(r, ym), tx = paidBy[ym] || null;
-    var p = { ym: ym, due: due, daysLeft: due - T, remindFrom: due - lead, paid: tx };
-    periods.push(p);
+    var p = { ym: ym, due: due, daysLeft: due - T, remindFrom: due - lead, paid: tx, no: recNo(r, ym), amount: recAmount(r, ym) };
+    periods.push(p); lastYm = ym;
     if (!tx) unpaid.push(p);
   }
   var next = unpaid[0] || null;
   if (!next) {
-    var nym = ymAdd(last, 1);
-    if (!(endM && nym > endM)) { var nd = recDue(r, nym); next = { ym: nym, due: nd, daysLeft: nd - T, remindFrom: nd - lead, paid: null }; }
+    var nym = lastYm ? ymAdd(lastYm, step) : start;
+    if (!(endM && nym > endM)) { var nd = recDue(r, nym); next = { ym: nym, due: nd, daysLeft: nd - T, remindFrom: nd - lead, paid: null, no: recNo(r, nym), amount: recAmount(r, nym) }; }
   }
-  return { periods: periods, unpaid: unpaid, next: next, lead: lead, ended: !!(endM && cur > endM && !unpaid.length) };
+  // 期數摘要（有總期數才有）：已繳 = 之前已繳 + App 裡記過的；剩餘金額 = 還沒繳的每一期加起來
+  var n = recN(r), info = null;
+  if (n) {
+    var paidCnt = recPaidBefore(r) + periods.filter(function (q) { return q.paid; }).length;
+    var remain = 0;
+    for (var no = 1, y2 = start; y2 && (!endM || y2 <= endM); no++, y2 = ymAdd(y2, step)) { if (!paidBy[y2]) remain += recAmount(r, y2); if (no > 1200) break; }
+    info = { total: n, paid: Math.min(n, paidCnt), left: Math.max(0, n - paidCnt), remain: rround2(remain) };
+  }
+  return { periods: periods, unpaid: unpaid, next: next, lead: lead, ended: !!(endM && cur > endM && !unpaid.length), info: info, endM: endM };
 }
 function buildRecurringReminders(recs, txs, T) {
   var out = [];
@@ -3032,11 +3105,59 @@ function buildRecurringReminders(recs, txs, T) {
     var st = recStatus(r, txs, T), cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
     st.unpaid.forEach(function (p) {
       if (T < p.remindFrom) return;
-      var amt = cmoney(r.amount, cur), mo = (+p.ym.slice(5, 7)) + ' 月';
+      var amt = cmoney(p.amount, cur), mo = (+p.ym.slice(5, 7)) + ' 月' + (st.info ? '（第 ' + p.no + '/' + st.info.total + ' 期）' : '');
+      var every = r.freq === 'year' ? '每年 ' + (+p.ym.slice(5, 7)) + ' 月 ' + r.day + ' 號' : '每月 ' + r.day + ' 號';
       if (p.daysLeft < 0) out.push({ level: 'overdue', title: '已逾期 ' + (-p.daysLeft) + ' 天：' + r.name + ' ' + amt, detail: mo + '份 · 應繳日 ' + mdw(p.due) });
-      else if (p.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + r.name + ' ' + amt, detail: mo + '份 · 每月 ' + r.day + ' 號' });
+      else if (p.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + r.name + ' ' + amt, detail: mo + '份 · ' + every });
       else out.push({ level: 'soon', title: (p.daysLeft === 1 ? '明天要繳：' : p.daysLeft + ' 天後要繳：') + r.name + ' ' + amt, detail: mo + '份 · 應繳日 ' + mdw(p.due) });
     });
+  });
+  return out;
+}
+
+/* ── 13.12：信用卡結帳日 / 繳款日、帳單金額、分期 ── */
+var CC_NOT_CHARGE = { '收入': 1, '內部轉帳': 1, '信用卡費': 1, '代墊回款': 1, '押金退回': 1, '換匯': 1 };
+function dayIn(ym, day) {
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return Math.round(Date.UTC(y, m - 1, Math.min(Math.max(1, Math.round(num(day)) || 1), last)) / DAYMS);
+}
+function ccInfo(db, card) { var i = db && db.settings && db.settings.ccInfo && db.settings.ccInfo[card]; return i && num(i.stmt) >= 1 && num(i.due) >= 1 ? i : null; }
+/* ym 月的帳單：結帳日、繳款日（繳款日比結帳日小 → 下個月） */
+function ccStmt(info, ym) {
+  var s = dayIn(ym, info.stmt), dm = num(info.due) > num(info.stmt) ? ym : ymAdd(ym, 1);
+  return { ym: ym, from: dayIn(ymAdd(ym, -1), info.stmt) + 1, to: s, due: dayIn(dm, info.due) };
+}
+/* 最近一期已經結帳的帳單月份 */
+function ccLastStmtYm(info, T) { var ym = ymOf(T); return dayIn(ym, info.stmt) <= T ? ym : ymAdd(ym, -1); }
+/* 帳單金額：這段期間刷這張卡的消費（含分期），不含繳卡費 */
+function ccCharges(txs, card, from, to) {
+  var sum = 0, inst = 0;
+  (txs || []).forEach(function (t) {
+    if (t.payMethod !== card || CC_NOT_CHARGE[t.cat]) return;
+    var d = d2n(t.date); if (d == null || d < from || d > to) return;
+    var a = num(t.amount); sum += a; if (t.instId) inst += a;
+  });
+  return { total: rround2(sum), inst: rround2(inst) };
+}
+/* 這期帳單繳了沒：有標這期的信用卡費，或結帳日之後到繳款日之間有繳這張卡 */
+function ccPaidFor(txs, card, st) {
+  return (txs || []).filter(function (t) {
+    if (t.cat !== '信用卡費' || t.ccCard !== card) return false;
+    if (t.ccStmt) return t.ccStmt === st.ym;
+    var d = d2n(t.date); return d != null && d > st.to && d <= st.due + 10;
+  });
+}
+function buildCardReminders(db, T) {
+  var out = [], s = db && db.settings || {};
+  (s.creditCards || []).forEach(function (card) {
+    var info = ccInfo(db, card); if (!info) return;
+    var st = ccStmt(info, ccLastStmtYm(info, T)), bill = ccCharges(db.transactions, card, st.from, st.to);
+    if (!(bill.total > 0) || ccPaidFor(db.transactions, card, st).length) return;
+    var left = st.due - T, amt = cmoney(bill.total, 'TWD'), mo = (+st.ym.slice(5, 7)) + ' 月帳單';
+    if (left > 3) return;
+    if (left < 0) out.push({ level: 'overdue', title: '已逾期 ' + (-left) + ' 天：' + card + ' ' + amt, detail: mo + ' · 繳款日 ' + mdw(st.due) });
+    else if (left === 0) out.push({ level: 'due', title: '今天要繳卡費：' + card + ' ' + amt, detail: mo + '（' + md(st.from) + '–' + md(st.to) + '）' });
+    else out.push({ level: 'soon', title: (left === 1 ? '明天要繳卡費：' : left + ' 天後要繳卡費：') + card + ' ' + amt, detail: mo + ' · 繳款日 ' + mdw(st.due) });
   });
   return out;
 }
@@ -3044,7 +3165,8 @@ function buildRecurringReminders(recs, txs, T) {
 function buildAllReminders(db, T) {
   var rent = db && db.rent ? db.rent : { contracts: [], payments: [] };
   var out = buildReminders(rent.contracts || [], rent.payments || [], T)
-    .concat(buildRecurringReminders(db && db.recurring || [], db && db.transactions || [], T));
+    .concat(buildRecurringReminders(db && db.recurring || [], db && db.transactions || [], T))
+    .concat(buildCardReminders(db || {}, T));
   var rank = { overdue: 0, due: 1, soon: 2, end: 3, bond: 4 };
   out.sort(function (x, y) { return rank[x.level] - rank[y.level]; });
   return out;
@@ -3636,8 +3758,11 @@ const Rent = (function () {
   }
 
   /* ================= 彈出視窗 ================= */
+  // 13.12：每次打開都編號；關閉時 0.22 秒後清空，只清自己那一次（以前關掉後馬上開新的，新的會被清成空白）
+  var sheetGen = 0;
   function openSheet(html, onMount) {
     var ov = $('#rov');
+    sheetGen++;
     ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.classList.add('rlock');
     requestAnimationFrame(function () { ov.classList.add('open'); });
@@ -3647,7 +3772,8 @@ const Rent = (function () {
     var ov = $('#rov');
     ov.classList.remove('open');
     document.body.classList.remove('rlock');
-    setTimeout(function () { if (!ov.classList.contains('open')) ov.innerHTML = ''; }, 220);
+    var g = sheetGen;
+    setTimeout(function () { if (g === sheetGen && !ov.classList.contains('open')) ov.innerHTML = ''; }, 220);
   }
   function warnBox(w) { return '<div class="warn ' + w.lvl + '">' + ic(w.lvl === 'info' ? 'info' : 'alert') + '<span>' + esc(w.t) + '</span></div>'; }
   function busyBtn(btn, on, txt) {
@@ -4025,7 +4151,8 @@ const Rent = (function () {
 
 /* ════════════════════════════════════════
  * 每月固定繳款（例如台灣車貸）
- * DB.recurring = [{id,name,currency,amount,day,lead,account,category,startMonth,endMonth,note,active}]
+ * DB.recurring = [{id,name,currency,amount,day,lead,account,category,startMonth,endMonth,note,active,
+ *                  freq('month'|'year'), periodsTotal, paidBefore（之前已繳、不補記）, total（總金額，自動分期）, rem('first'|'last' 零頭放哪期)}]
  * 「已繳」不另外存：明細裡有 recurringId + period（YYYY-MM）的那筆就算已繳。刪掉那筆明細就變回未繳。
  * ════════════════════════════════════════ */
 const Recur = (function () {
@@ -4061,7 +4188,9 @@ const Recur = (function () {
     rs.slice().sort(function (a, b) { return (a.active === false) - (b.active === false) || (Number(a.day) || 0) - (Number(b.day) || 0); }).forEach(function (r) {
       var st = recStatus(r, DB.transactions, T), cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
       var due = st.unpaid[0] || null;
-      var sub = [cm(r.amount, cur), '每月 ' + r.day + ' 號', (st.lead ? '提前 ' + st.lead + ' 天提醒' : '當天提醒'), r.account ? '從 ' + r.account : ''].filter(Boolean).join(' · ');
+      var per = (st.unpaid[0] || st.next || {}).amount; if (per == null) per = r.amount;
+      var every = r.freq === 'year' ? '每年 ' + (+String(r.startMonth || '').slice(5, 7) || '?') + ' 月 ' + r.day + ' 號' : '每月 ' + r.day + ' 號';
+      var sub = [cm(per, cur), every, (st.lead ? '提前 ' + st.lead + ' 天提醒' : '當天提醒'), r.account ? '從 ' + r.account : ''].filter(Boolean).join(' · ');
       h += '<div class="ccard" style="--c1:' + (cur === 'AUD' ? 'var(--au)' : 'var(--tw)') + '"><div class="ch"><div class="cic">' + ic('clock') + '</div><div class="cn"><b>' + esc(r.name) + '</b><span>' + esc(sub) + '</span></div>' +
         (r.active === false ? '<span class="badge">暫停</span>' : '<span class="badge ' + (cur === 'AUD' ? 'au' : 'tw') + '">' + (cur === 'AUD' ? '澳幣' : '台幣') + '</span>') + '</div>';
       if (r.active !== false) {
@@ -4078,6 +4207,13 @@ const Recur = (function () {
         h += '<div class="crow"><span>' + (+p.ym.slice(0, 4) !== new Date().getFullYear() ? p.ym.slice(0, 4) + '/' : '') + (+p.ym.slice(5)) + '月 · ' + esc(String(p.paid.date || '').slice(5).replace('-', '/')) + ' 繳</span><b>' +
           cm(p.paid.amount, p.paid.currency || cur) + ' <span class="mut" style="font-weight:600">' + esc(p.paid.payMethod || '') + '</span> <button class="rp-x" data-act="rec-unpay" data-id="' + r.id + '" data-ym="' + p.ym + '" title="取消這筆（會刪掉明細那筆）">×</button></b></div>';
       });
+      if (st.info) {
+        var pct = Math.round(st.info.paid / st.info.total * 100);
+        h += '<div class="crow"><span>期數</span><b>已繳 ' + st.info.paid + ' / ' + st.info.total + ' 期 · 剩 ' + st.info.left + ' 期</b></div>';
+        h += '<div class="crow"><span>剩餘金額</span><b>' + (st.info.left ? '約 ' + cm(st.info.remain, cur) : '已全部繳完') + '</b></div>';
+        if (st.endM) h += '<div class="crow"><span>最後一期</span><b>' + ymLabel(st.endM) + '</b></div>';
+        h += '<div class="prog"><i style="width:' + pct + '%"></i></div>';
+      }
       if (r.note) h += '<div class="crow"><span>備註</span><b style="font-weight:600">' + esc(r.note) + '</b></div>';
       h += '<div class="cact">' + (r.active !== false && (due || st.next) ? '<button class="btn pri sm" data-act="rec-pay" data-id="' + r.id + '">' + ic('check') + '記已繳</button>' : '') +
         '<button class="btn ghost sm" data-act="rec-edit" data-id="' + r.id + '" style="flex:0 0 auto">' + ic('edit') + '</button></div></div>';
@@ -4089,7 +4225,9 @@ const Recur = (function () {
   function openForm(id) {
     var editing = id ? get(id) : null;
     var nowYm = n2d(today()).slice(0, 7);
-    var f = editing ? JSON.parse(JSON.stringify(editing)) : { id: '', name: '', currency: 'TWD', amount: '', day: '20', lead: '2', account: '', category: '', startMonth: nowYm, endMonth: '', note: '', active: true };
+    var f = editing ? JSON.parse(JSON.stringify(editing)) : { id: '', name: '', currency: 'TWD', amount: '', day: '20', lead: '2', account: '', category: '', startMonth: nowYm, endMonth: '', note: '', active: true, freq: 'month', periodsTotal: '', paidBefore: '', total: '', rem: 'first' };
+    if (!f.freq) f.freq = 'month'; if (!f.rem) f.rem = 'first';
+    var byTotal = num(f.total) > 0;
     var confirmDel = false;
     function draw(sh) {
       var accts = accountsFor(f.currency);
@@ -4097,21 +4235,49 @@ const Recur = (function () {
       var h = '<div class="grab"></div><div class="sh"><h2>' + (editing ? '編輯固定繳款' : '新增固定繳款') + '</h2><button class="ib" data-act="close">' + ic('x') + '</button></div>';
       h += '<div class="fld"><label>名稱</label><input class="in" id="rf-name" value="' + esc(f.name) + '" placeholder="例：車貸"></div>';
       h += '<div class="fld"><label>幣別</label><div class="seg"><button type="button" data-cur="TWD" class="' + (f.currency !== 'AUD' ? 'on' : '') + '">台幣 TWD</button><button type="button" data-cur="AUD" class="' + (f.currency === 'AUD' ? 'on' : '') + '">澳幣 AUD</button></div></div>';
-      h += '<div class="two"><div class="fld"><label>每月金額（' + (f.currency === 'AUD' ? '澳幣' : '台幣') + '）</label><input class="in" id="rf-amount" inputmode="decimal" value="' + esc(f.amount) + '" placeholder="0"></div>' +
-        '<div class="fld"><label>每月幾號繳</label><input class="in" id="rf-day" inputmode="numeric" value="' + esc(f.day) + '" placeholder="20"></div></div>';
+      var curNm = f.currency === 'AUD' ? '澳幣' : '台幣', yr = f.freq === 'year';
+      h += '<div class="fld"><label>多久繳一次</label><div class="seg"><button type="button" data-fq="month" class="' + (!yr ? 'on' : '') + '">每月</button><button type="button" data-fq="year" class="' + (yr ? 'on' : '') + '">每年</button></div>' +
+        (yr ? '<div class="hint">每年在「從哪個月開始」的那個月繳，例如保險年繳</div>' : '') + '</div>';
+      h += '<div class="two"><div class="fld"><label>總期數（選填）</label><input class="in" id="rf-periodsTotal" inputmode="numeric" value="' + esc(f.periodsTotal) + '" placeholder="例：36"></div>' +
+        '<div class="fld"><label>已經繳了幾期</label><input class="in" id="rf-paidBefore" inputmode="numeric" value="' + esc(f.paidBefore) + '" placeholder="0"></div></div>';
+      h += '<div class="hint" style="margin:-6px 2px 12px">已經繳過的期數<b>不會補記</b>到明細，只從「從哪個月開始」那一期開始記。填了總期數，最後一期會自動算。</div>';
+      if (num(f.periodsTotal) > 0) {
+        h += '<div class="fld"><label>金額怎麼算</label><div class="seg"><button type="button" data-by="per" class="' + (!byTotal ? 'on' : '') + '">每期固定金額</button><button type="button" data-by="total" class="' + (byTotal ? 'on' : '') + '">總金額自動分期</button></div></div>';
+      } else byTotal = false;
+      if (byTotal) {
+        h += '<div class="two"><div class="fld"><label>總金額（' + curNm + '）</label><input class="in" id="rf-total" inputmode="decimal" value="' + esc(f.total) + '" placeholder="0"></div>' +
+          '<div class="fld"><label>' + (yr ? '每年' : '每月') + '幾號繳</label><input class="in" id="rf-day" inputmode="numeric" value="' + esc(f.day) + '" placeholder="20"></div></div>';
+        h += '<div class="fld"><label>除不盡的零頭放在</label><div class="seg"><button type="button" data-rem="first" class="' + (f.rem !== 'last' ? 'on' : '') + '">第一期</button><button type="button" data-rem="last" class="' + (f.rem === 'last' ? 'on' : '') + '">最後一期</button></div>' +
+          '<div class="hint" id="rf-split"></div></div>';
+      } else {
+        h += '<div class="two"><div class="fld"><label>' + (yr ? '每年' : '每期') + '金額（' + curNm + '）</label><input class="in" id="rf-amount" inputmode="decimal" value="' + esc(f.amount) + '" placeholder="0"></div>' +
+          '<div class="fld"><label>' + (yr ? '每年' : '每月') + '幾號繳</label><input class="in" id="rf-day" inputmode="numeric" value="' + esc(f.day) + '" placeholder="20"></div></div>';
+      }
       h += '<div class="two"><div class="fld"><label>提前幾天開始提醒</label><input class="in" id="rf-lead" inputmode="numeric" value="' + esc(f.lead) + '" placeholder="0"></div>' +
         '<div class="fld"><label>預設從哪個帳戶扣</label><select class="in" id="rf-account">' + accts.map(function (a) { return '<option' + (a === f.account ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
       h += '<div class="hint" style="margin:-6px 2px 12px">例：每月 20 號、提前 2 天 → 18 號開始提醒，每天提醒到你按「記已繳」為止。填 0 就只在當天提醒。若某個月沒有那天（例如 31 號），會用那個月最後一天。</div>';
       h += '<div class="fld"><label>記帳類別</label><select class="in" id="rf-category">' + Rent.catOptions(f.category || '不計統計') + '</select>' +
         '<div class="hint">貸款本金不算真正的花費，想讓圖表只看生活開銷就選「不計統計」。</div></div>';
-      h += '<div class="two"><div class="fld"><label>從哪個月開始</label><input class="in" type="month" id="rf-start" value="' + esc(f.startMonth) + '"></div>' +
-        '<div class="fld"><label>最後一期（選填）</label><input class="in" type="month" id="rf-end" value="' + esc(f.endMonth) + '"></div></div>';
+      if (num(f.periodsTotal) > 0) {
+        h += '<div class="fld"><label>從哪個月開始（第 ' + (Math.round(num(f.paidBefore)) + 1) + ' 期的月份）</label><input class="in" type="month" id="rf-start" value="' + esc(f.startMonth) + '"></div>';
+        var em = recEndMonth({ startMonth: f.startMonth, periodsTotal: f.periodsTotal, paidBefore: f.paidBefore, freq: f.freq });
+        if (em) h += '<div class="hint" style="margin:-6px 2px 12px">最後一期：' + ymLabel(em) + '</div>';
+      } else {
+        h += '<div class="two"><div class="fld"><label>從哪個月開始</label><input class="in" type="month" id="rf-start" value="' + esc(f.startMonth) + '"></div>' +
+          '<div class="fld"><label>最後一期（選填）</label><input class="in" type="month" id="rf-end" value="' + esc(f.endMonth) + '"></div></div>';
+      }
       h += '<div class="fld"><label>備註（選填）</label><input class="in" id="rf-note" value="' + esc(f.note) + '" placeholder="例：自動扣款、期數"></div>';
       if (editing) h += '<label class="chk" style="margin:-4px 2px 14px"><input type="checkbox" id="rf-paused"' + (f.active === false ? ' checked' : '') + '>暫停（不提醒、不顯示到期）</label>';
       h += '<div class="ferr"></div><div class="acts">' + (editing ? '<button type="button" class="btn dng" id="rf-del" style="flex:0 0 auto;padding:0 16px">刪除</button>' : '') +
         '<button type="button" class="btn pri" id="rf-save">' + ic('check') + '儲存</button></div>';
       sh.innerHTML = h;
       sh.querySelectorAll('[data-cur]').forEach(function (b) { b.onclick = function () { grab(sh); if (f.currency !== b.dataset.cur) { f.currency = b.dataset.cur; f.account = ''; } draw(sh); }; });
+      sh.querySelectorAll('[data-fq]').forEach(function (b) { b.onclick = function () { grab(sh); f.freq = b.dataset.fq; draw(sh); }; });
+      sh.querySelectorAll('[data-by]').forEach(function (b) { b.onclick = function () { grab(sh); byTotal = b.dataset.by === 'total'; if (!byTotal) f.total = ''; draw(sh); }; });
+      sh.querySelectorAll('[data-rem]').forEach(function (b) { b.onclick = function () { grab(sh); f.rem = b.dataset.rem; draw(sh); }; });
+      ['rf-periodsTotal', 'rf-paidBefore', 'rf-start'].forEach(function (id) { var el = sh.querySelector('#' + id); if (el) el.onchange = function () { grab(sh); draw(sh); }; });
+      var tEl = sh.querySelector('#rf-total'); if (tEl) tEl.oninput = function () { f.total = tEl.value; showSplit(sh); };
+      showSplit(sh);
       sh.querySelector('#rf-save').onclick = function () { doSave(sh); };
       var del = sh.querySelector('#rf-del');
       if (del) del.onclick = function () {
@@ -4120,8 +4286,15 @@ const Recur = (function () {
         save(); renderAll(); Rent.closeSheet(); Rent.toast('已刪除');
       };
     }
+    function showSplit(sh) {
+      var el = sh.querySelector('#rf-split'); if (!el) return;
+      var n = Math.round(num(f.periodsTotal)), t = num(f.total), cur = f.currency === 'AUD' ? 'AUD' : 'TWD';
+      if (!(n > 0 && t > 0)) { el.textContent = ''; return; }
+      var a1 = splitAmount(t, n, 1, cur, f.rem), aN = splitAmount(t, n, n, cur, f.rem), mid = splitAmount(t, n, Math.min(2, n), cur, f.rem);
+      el.textContent = a1 === aN ? '每期 ' + cm(a1, cur) : (f.rem === 'last' ? '每期 ' + cm(mid, cur) + '，最後一期 ' + cm(aN, cur) : '第一期 ' + cm(a1, cur) + '，之後每期 ' + cm(mid, cur));
+    }
     function grab(sh) {
-      ['name', 'amount', 'day', 'lead', 'account', 'category', 'note'].forEach(function (k) { var el = sh.querySelector('#rf-' + k); if (el) f[k] = el.value; });
+      ['name', 'amount', 'day', 'lead', 'account', 'category', 'note', 'periodsTotal', 'paidBefore', 'total'].forEach(function (k) { var el = sh.querySelector('#rf-' + k); if (el) f[k] = el.value; });
       var s = sh.querySelector('#rf-start'); if (s) f.startMonth = s.value;
       var e = sh.querySelector('#rf-end'); if (e) f.endMonth = e.value;
       var p = sh.querySelector('#rf-paused'); if (p) f.active = !p.checked;
@@ -4130,7 +4303,12 @@ const Recur = (function () {
       grab(sh); Rent.hideErr(sh);
       var amt = Number(String(f.amount).replace(/,/g, '')), day = Math.round(Number(f.day)), lead = Math.round(Number(f.lead || 0));
       if (!String(f.name).trim()) return Rent.showErr(sh, '請填名稱');
-      if (!(amt > 0)) return Rent.showErr(sh, '請填每月金額');
+      var nT = Math.round(num(f.periodsTotal)), kB = Math.round(num(f.paidBefore)), tot = byTotal ? num(String(f.total).replace(/,/g, '')) : 0;
+      if (String(f.periodsTotal).trim() && !(nT >= 1 && nT <= 600)) return Rent.showErr(sh, '總期數要在 1–600 之間');
+      if (String(f.paidBefore).trim() && !(kB >= 0)) return Rent.showErr(sh, '已經繳了幾期要填 0 或以上');
+      if (nT && kB >= nT) return Rent.showErr(sh, '已經繳了 ' + kB + ' 期，總共只有 ' + nT + ' 期，不用再記了');
+      if (byTotal) { if (!(tot > 0)) return Rent.showErr(sh, '請填總金額'); amt = splitAmount(tot, nT, kB + 1, f.currency === 'AUD' ? 'AUD' : 'TWD', f.rem); }
+      if (!(amt > 0)) return Rent.showErr(sh, '請填每期金額');
       if (!(day >= 1 && day <= 31)) return Rent.showErr(sh, '每月幾號要在 1–31 之間');
       if (!(lead >= 0 && lead <= 27)) return Rent.showErr(sh, '提前天數要在 0–27 之間');
       if (!/^\d{4}-\d{2}$/.test(f.startMonth || '')) return Rent.showErr(sh, '請選擇開始月份');
@@ -4139,7 +4317,8 @@ const Recur = (function () {
       if (accountsFor(f.currency).indexOf(f.account) < 0) return Rent.showErr(sh, '帳戶和幣別不一致');
       var item = { id: f.id || ('r_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(f.name).trim(), currency: f.currency === 'AUD' ? 'AUD' : 'TWD',
         amount: f.currency === 'AUD' ? Math.round(amt * 100) / 100 : Math.round(amt), day: day, lead: lead, account: f.account, category: f.category || '不計統計',
-        startMonth: f.startMonth, endMonth: f.endMonth || '', note: String(f.note || '').trim(), active: f.active !== false };
+        startMonth: f.startMonth, endMonth: nT ? '' : (f.endMonth || ''), note: String(f.note || '').trim(), active: f.active !== false,
+        freq: f.freq === 'year' ? 'year' : 'month', periodsTotal: nT || '', paidBefore: nT ? kB : '', total: byTotal ? (f.currency === 'AUD' ? Math.round(tot * 100) / 100 : Math.round(tot)) : '', rem: f.rem === 'last' ? 'last' : 'first' };
       var i = list().findIndex(function (r) { return r.id === item.id; });
       if (i >= 0) DB.recurring[i] = item; else DB.recurring.push(item);
       save(); renderAll(); Rent.closeSheet(); Rent.toast(editing ? '已更新' : '已新增「' + item.name + '」');
@@ -4158,15 +4337,17 @@ const Recur = (function () {
     var accts = accountsFor(cur);
     var h = '<div class="grab"></div><div class="sh"><h2>記已繳 — ' + esc(r.name) + '</h2><button class="ib" data-act="close">' + ic('x') + '</button></div>';
     h += '<div class="fld"><label>哪個月份的</label><select class="in" id="rp-ym">' + choices.map(function (p) {
-      return '<option value="' + p.ym + '"' + (p.ym === sel ? ' selected' : '') + '>' + ymLabel(p.ym) + '（應繳 ' + md(p.due) + (p.daysLeft < 0 ? '，已逾期 ' + (-p.daysLeft) + ' 天' : '') + '）</option>';
+      return '<option value="' + p.ym + '" data-amt="' + p.amount + '"' + (p.ym === sel ? ' selected' : '') + '>' + ymLabel(p.ym) + (st.info ? ' · 第 ' + p.no + '/' + st.info.total + ' 期' : '') + '（應繳 ' + md(p.due) + (p.daysLeft < 0 ? '，已逾期 ' + (-p.daysLeft) + ' 天' : '') + '）</option>';
     }).join('') + '</select></div>';
     h += '<div class="two"><div class="fld"><label>付款日期</label><input class="in" type="date" id="rp-date" value="' + localToday() + '"></div>' +
-      '<div class="fld"><label>金額（' + (cur === 'AUD' ? '澳幣' : '台幣') + '）</label><input class="in" id="rp-amt" inputmode="decimal" value="' + esc(r.amount) + '"></div></div>';
+      '<div class="fld"><label>金額（' + (cur === 'AUD' ? '澳幣' : '台幣') + '）</label><input class="in" id="rp-amt" inputmode="decimal" value="' + esc((choices.find(function (p) { return p.ym === sel; }) || {}).amount || r.amount) + '"></div></div>';
     h += '<div class="two"><div class="fld"><label>從哪個帳戶</label><select class="in" id="rp-acct">' + accts.map(function (a) { return '<option' + (a === r.account ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld"><label>記帳類別</label><select class="in" id="rp-cat">' + Rent.catOptions(r.category || '不計統計') + '</select></div></div>';
     h += '<div class="fld"><label>備註（選填）</label><input class="in" id="rp-note" value=""></div>';
     h += '<div class="ferr"></div><div class="acts"><button type="button" class="btn pri" id="rp-save">' + ic('check') + '記已繳</button></div>';
     Rent.openSheet(h, function (sh) {
+      var ymSel = sh.querySelector('#rp-ym');
+      ymSel.onchange = function () { var o = ymSel.options[ymSel.selectedIndex]; if (o && o.dataset.amt) sh.querySelector('#rp-amt').value = o.dataset.amt; };
       sh.querySelector('#rp-save').onclick = function () {
         Rent.hideErr(sh);
         var period = sh.querySelector('#rp-ym').value, date = sh.querySelector('#rp-date').value;
@@ -4175,7 +4356,7 @@ const Recur = (function () {
         if (!(amt > 0)) return Rent.showErr(sh, '請填金額');
         if (accts.indexOf(acct) < 0) return Rent.showErr(sh, '帳戶和幣別不一致');
         if (DB.transactions.some(function (t) { return t.recurringId === r.id && t.period === period; })) return Rent.showErr(sh, '這個月份已經記過了');
-        DB.transactions.push({ cat: sh.querySelector('#rp-cat').value, date: date, ts: Date.now(), currency: cur, item: r.name + ' ' + (+period.slice(5)) + '月',
+        DB.transactions.push({ cat: sh.querySelector('#rp-cat').value, date: date, ts: Date.now(), currency: cur, item: r.name + ' ' + (st.info ? '第 ' + recNo(r, period) + '/' + st.info.total + ' 期' : (+period.slice(5)) + '月'),
           note: sh.querySelector('#rp-note').value, amount: cur === 'AUD' ? Math.round(amt * 100) / 100 : Math.round(amt), payMethod: acct, recurringId: r.id, period: period });
         save(); renderAll(); Rent.closeSheet(); Rent.toast('已記錄 ' + r.name + ' ' + (+period.slice(5)) + ' 月 ' + cm(amt, cur));
       };
@@ -4202,7 +4383,7 @@ const Recur = (function () {
       var cur = r.currency === 'AUD' ? 'AUD' : 'TWD';
       recStatus(r, DB.transactions, T).unpaid.forEach(function (p) {
         if (T < p.remindFrom) return;
-        out.push({ kind: 'rec', id: r.id, ym: p.ym, name: r.name, amount: cm(r.amount, cur), daysLeft: p.daysLeft, due: p.due, sub: (cur === 'AUD' ? '澳幣' : '台幣') + ' · ' + (+p.ym.slice(5)) + ' 月份' });
+        out.push({ kind: 'rec', id: r.id, ym: p.ym, name: r.name, amount: cm(p.amount, cur), daysLeft: p.daysLeft, due: p.due, sub: (cur === 'AUD' ? '澳幣' : '台幣') + ' · ' + (+p.ym.slice(5)) + ' 月份' });
       });
     });
     out.sort(function (a, b) { return a.daysLeft - b.daysLeft; });
@@ -4801,6 +4982,310 @@ function toggleCatOpen(c){ _catOpen = _catOpen===c ? '' : c; try{ renderPieChart
   if(typeof onTxStatChange==='function') onTxStatChange = wrap(onTxStatChange);
   const sel = document.getElementById('tx-cat');
   if(sel) sel.addEventListener('change', ()=>renderSubChips(''));
+})();
+// ════════════════════════════════════════
+// Pro13.12：信用卡（結帳日／繳款日、分期、對帳、一步繳費）
+// ════════════════════════════════════════
+// 資料：DB.settings.ccInfo = { 卡名: {stmt, due} }（每月幾號結帳、幾號繳款）
+//       DB.installments = [{id, card, name, total, periods, paidBefore, rem, firstYm, cat, sub, note, active}]
+//         firstYm = 第 (paidBefore+1) 期出帳的月份；每期在那個月的結帳日自動記一筆（算支出、加到這張卡的未繳）
+//       分期自動記的明細：instId + instNo；繳卡費的明細：cat '信用卡費' + ccStmt（哪個月的帳單）
+// 規則：刷卡（含分期每一期）= 支出；繳卡費 = 不是支出，只是錢從銀行移到信用卡。信用卡一律台幣。
+
+function instList(){ if(!Array.isArray(DB.installments)) DB.installments = []; return DB.installments; }
+function ccInfoOf(card){ return ccInfo(DB, card); }
+function cardTodayN(){ return Rent.today(); }
+// 刷卡日期 → 第一期出帳的月份（結帳日當天或之前刷 = 當月帳單，之後 = 下個月）
+function firstStmtYm(dateStr, info){ const d = d2n(dateStr), ym = dateStr.slice(0, 7); return d <= dayIn(ym, info.stmt) ? ym : ymAdd(ym, 1); }
+function instAmount(it, no){ return splitAmount(it.total, Math.round(num(it.periods)), no, 'TWD', it.rem); }
+function instYm(it, no){ return ymAdd(it.firstYm, no - (Math.round(num(it.paidBefore)) + 1)); }
+function instPosted(it){ return DB.transactions.filter(t=>t.instId===it.id); }
+function instSummary(it){
+  const n = Math.round(num(it.periods)), k = Math.round(num(it.paidBefore)), posted = instPosted(it);
+  const done = k + posted.length;
+  let remain = 0; for(let no = done + 1; no <= n; no++) remain += instAmount(it, no);
+  return { n, done: Math.min(n, done), left: Math.max(0, n - done), remain: rround2(remain), next: done < n ? { no: done + 1, ym: instYm(it, done + 1) } : null };
+}
+
+// 到了結帳日就自動記當期（App 打開、回到 App、存檔重畫時檢查）；回傳這次新記了幾筆
+function postInstallments(){
+  const T = cardTodayN(); let added = 0;
+  instList().forEach(it=>{
+    if(it.active === false) return;
+    const info = ccInfoOf(it.card); if(!info) return;
+    const n = Math.round(num(it.periods)), k = Math.round(num(it.paidBefore));
+    for(let no = k + 1; no <= n; no++){
+      const ym = instYm(it, no), d = dayIn(ym, info.stmt);
+      if(d > T) break;
+      if(DB.transactions.some(t=>t.instId===it.id && t.instNo===no)) continue;
+      const rec = { cat: it.cat || '不計統計', date: n2d(d), ts: Date.now() + no, currency: 'TWD', item: (it.name || '分期') + ' 分期 ' + no + '/' + n,
+        note: it.note || '', amount: instAmount(it, no), payMethod: it.card, instId: it.id, instNo: no };
+      if(it.sub) rec.sub = it.sub;
+      DB.transactions.push(rec); added++;
+    }
+  });
+  return added;
+}
+
+// 卡改名：結帳日設定、分期跟著改
+function moveCardMeta(oldN, newN){
+  const s = DB.settings; if(s.ccInfo && s.ccInfo[oldN]){ s.ccInfo[newN] = s.ccInfo[oldN]; delete s.ccInfo[oldN]; }
+  instList().forEach(it=>{ if(it.card===oldN) it.card = newN; });
+}
+
+// ── 設定頁：每張卡的結帳日、繳款日 ──
+function renderCcDates(){
+  const el = document.getElementById('set-cc-dates'); if(!el) return;
+  const s = DB.settings; if(!s.ccInfo) s.ccInfo = {};
+  if(!s.creditCards.length){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="fl" style="margin:14px 0 6px">結帳日／繳款日（每月幾號）</div>' + s.creditCards.map((c,i)=>{
+    const v = s.ccInfo[c] || {};
+    return `<div class="setting-row cc-date-row"><span class="cc-name">${escH(c)}</span>
+      <label>結帳<input type="number" inputmode="numeric" min="1" max="31" data-cc="${i}" data-k="stmt" value="${escH(v.stmt||'')}" placeholder="—"></label>
+      <label>繳款<input type="number" inputmode="numeric" min="1" max="31" data-cc="${i}" data-k="due" value="${escH(v.due||'')}" placeholder="—"></label></div>`;
+  }).join('') + '<div class="text-muted" style="margin-top:6px">填了就會自動算每期帳單、繳款日前 3 天提醒，分期也會在結帳日自動記。</div>';
+  el.querySelectorAll('input[data-cc]').forEach(inp=>{
+    inp.onchange = ()=>{
+      const card = s.creditCards[+inp.dataset.cc], v = Math.round(Number(inp.value));
+      if(inp.value !== '' && !(v>=1 && v<=31)){ alert('要填 1–31'); inp.value = (s.ccInfo[card]||{})[inp.dataset.k] || ''; return; }
+      s.ccInfo[card] = Object.assign({}, s.ccInfo[card], { [inp.dataset.k]: inp.value === '' ? '' : v });
+      save(); renderAll();
+    };
+  });
+}
+
+// ── 總覽：信用卡（帳單對帳、繳費、未出帳、分期中）──
+function cardBill(card){
+  const info = ccInfoOf(card); if(!info) return null;
+  const T = cardTodayN(), st = ccStmt(info, ccLastStmtYm(info, T)), bill = ccCharges(DB.transactions, card, st.from, st.to);
+  const paid = ccPaidFor(DB.transactions, card, st), paidAmt = paid.reduce((a,t)=>a+num(t.ccAmt||t.amount),0);
+  const open = ccCharges(DB.transactions, card, st.to + 1, T + 3660);
+  return { info, st, bill, paid, paidAmt: rround2(paidAmt), open, daysLeft: st.due - T };
+}
+function renderCardsOverview(){
+  const el = document.getElementById('ov-cards'); if(!el) return;
+  const s = DB.settings, cards = (s.creditCards||[]).filter(c=>ccInfoOf(c) || instList().some(it=>it.card===c && it.active!==false));
+  if(!cards.length){ el.innerHTML = ''; return; }
+  const fmtT = x => cmoney(x, 'TWD');
+  let h = '<div class="sec" style="margin-top:4px"><h3>信用卡</h3><span>帳單對帳・繳費・分期</span></div>';
+  cards.forEach(card=>{
+    const b = cardBill(card), insts = instList().filter(it=>it.card===card && it.active!==false && instSummary(it).left > 0);
+    h += `<div class="card cc-card"><div class="cc-head"><b>${escH(card)}</b><small>${b ? `每月 ${b.info.stmt} 號結帳・${b.info.due} 號繳款` : '還沒設定結帳日'}</small></div>`;
+    if(b){
+      const mo = (+b.st.ym.slice(5)) + ' 月帳單', range = md(b.st.from) + '–' + md(b.st.to);
+      let status;
+      if(!(b.bill.total > 0)) status = '<span class="pill done">這期沒有消費</span>';
+      else if(b.paid.length) status = `<span class="pill done">已繳 ${fmtT(b.paidAmt)}</span>`;
+      else if(b.daysLeft < 0) status = `<span class="pill over">逾期 ${-b.daysLeft} 天</span>`;
+      else status = `<span class="pill ${b.daysLeft<=3?'soon':'ok'}">${b.daysLeft===0?'今天繳':b.daysLeft+' 天後繳'}</span>`;
+      h += `<div class="cc-bill" onclick="openCardDetail('${escH(card)}','${b.st.ym}')"><div><small>${mo}（${range}）・繳款日 ${md(b.st.due)}</small>
+        <div class="big num">${fmtT(b.bill.total)}</div><small>${b.bill.inst ? '其中分期 ' + fmtT(b.bill.inst) + '・' : ''}點這裡看明細對帳</small></div>${status}</div>`;
+      if(b.paid.length && Math.abs(b.paidAmt - b.bill.total) >= 1) h += `<div class="cc-warn">⚠ 繳了 ${fmtT(b.paidAmt)}，App 記錄的帳單是 ${fmtT(b.bill.total)}，差 ${fmtT(Math.abs(b.bill.total - b.paidAmt))}。對一下銀行帳單，是不是有刷卡忘了記？</div>`;
+      h += `<div class="crow"><span>還沒出帳（${md(b.st.to + 1)} 起）</span><b>${fmtT(b.open.total)}</b></div>`;
+      if(b.bill.total > 0 && !b.paid.length) h += `<button class="btn btn-primary cc-pay" onclick="openCardPay('${escH(card)}','${b.st.ym}')">繳這期卡費 ${fmtT(b.bill.total)}</button>`;
+    } else {
+      h += `<div class="text-muted" style="margin:6px 0 8px">到 設定 → 信用卡 填「結帳日、繳款日」，就會自動算帳單、提醒繳費，分期也會自動記。</div>`;
+    }
+    if(insts.length){
+      h += '<div class="cc-sub">分期中</div>';
+      insts.forEach(it=>{
+        const sm = instSummary(it);
+        h += `<div class="cc-inst" onclick="openInstForm('${it.id}')"><div><b>${escH(it.name||'分期')}</b><small>${sm.done}/${sm.n} 期・每期約 ${fmtT(instAmount(it, sm.next ? sm.next.no : sm.n))}${sm.next ? '・下一期 ' + (+sm.next.ym.slice(5)) + ' 月帳單' : ''}</small></div><b class="num">剩 ${fmtT(sm.remain)}</b></div>`;
+      });
+    }
+    h += `<button class="btn btn-ghost cc-add" onclick="openInstForm('', '${escH(card)}')">＋ 新增已經在分期中的消費</button></div>`;
+  });
+  el.innerHTML = h;
+}
+
+// 對帳：這期帳單的每一筆
+function openCardDetail(card, ym){
+  const info = ccInfoOf(card); if(!info) return;
+  const st = ccStmt(info, ym), rows = DB.transactions.filter(t=>t.payMethod===card && !CC_NOT_CHARGE[t.cat] && (d=>d!=null && d>=st.from && d<=st.to)(d2n(t.date)))
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const tot = rows.reduce((a,t)=>a+num(t.amount),0);
+  let h = `<div class="grab"></div><div class="sh"><h2>${escH(card)} ${(+ym.slice(5))} 月帳單</h2><button class="ib" data-act="close">${Rent.ic('x')}</button></div>`;
+  h += `<div class="hint" style="margin:0 2px 10px">${md(st.from)}–${md(st.to)} 刷這張卡的消費（含分期）。跟銀行帳單比對，少了就關掉這個視窗補記一筆。</div><div class="det">`;
+  h += rows.length ? rows.map(t=>`<div class="kv"><span>${md(d2n(t.date))} ${escH(t.item||t.cat)}${t.instId?' <em class="mut">分期</em>':''}</span><b>${cmoney(t.amount,'TWD')}</b></div>`).join('') : '<div class="mut">這期沒有消費</div>';
+  h += `<div class="kv"><span><b>合計（${rows.length} 筆）</b></span><b>${cmoney(tot,'TWD')}</b></div></div>`;
+  Rent.openSheet(h);
+}
+
+// 一步繳費：選銀行 → 記一筆「信用卡費」（不是支出）
+function openCardPay(card, ym){
+  const info = ccInfoOf(card); if(!info) return;
+  const st = ccStmt(info, ym), bill = ccCharges(DB.transactions, card, st.from, st.to);
+  const banks = [...DB.settings.twBanks, '現金'];
+  const last = DB.settings.ccPayFrom && banks.includes(DB.settings.ccPayFrom[card]) ? DB.settings.ccPayFrom[card] : banks[0];
+  let h = `<div class="grab"></div><div class="sh"><h2>繳卡費 — ${escH(card)}</h2><button class="ib" data-act="close">${Rent.ic('x')}</button></div>`;
+  h += `<div class="hint" style="margin:0 2px 12px">${(+ym.slice(5))} 月帳單（${md(st.from)}–${md(st.to)}），繳款日 ${md(st.due)}。繳卡費不是支出，只是錢從銀行移到信用卡。</div>`;
+  h += `<div class="two"><div class="fld"><label>從哪個銀行繳</label><select class="in" id="cp-bank">${banks.map(b=>`<option${b===last?' selected':''}>${escH(b)}</option>`).join('')}</select></div>
+    <div class="fld"><label>金額（台幣）</label><input class="in" id="cp-amt" inputmode="decimal" value="${bill.total}"></div></div>`;
+  h += `<div class="two"><div class="fld"><label>繳款日期</label><input class="in" type="date" id="cp-date" value="${localToday()}"></div><div class="fld"><label>備註（選填）</label><input class="in" id="cp-note"></div></div>`;
+  h += `<div class="hint" style="margin:-6px 2px 12px">金額預設是 App 算的帳單金額；銀行帳單不一樣的話，填銀行的金額，再回去補記少的那筆。</div>`;
+  h += `<div class="ferr"></div><div class="acts"><button type="button" class="btn pri" id="cp-save">${Rent.ic('check')}記下繳費</button></div>`;
+  Rent.openSheet(h, sh=>{
+    sh.querySelector('#cp-save').onclick = ()=>{
+      Rent.hideErr(sh);
+      const bank = sh.querySelector('#cp-bank').value, amt = Math.round(Number(String(sh.querySelector('#cp-amt').value).replace(/,/g,''))), date = sh.querySelector('#cp-date').value;
+      if(!(amt > 0)) return Rent.showErr(sh, '請填金額');
+      if(!date) return Rent.showErr(sh, '請選擇日期');
+      if(acctCurrency(bank) !== 'TWD') return Rent.showErr(sh, '信用卡要用台幣帳戶繳');
+      DB.transactions.push({ cat:'信用卡費', date, ts: Date.now(), currency:'TWD', note: sh.querySelector('#cp-note').value, amount: amt, ccAmt: amt, ccCard: card, ccFrom: bank, ccStmt: ym });
+      if(!DB.settings.ccPayFrom) DB.settings.ccPayFrom = {}; DB.settings.ccPayFrom[card] = bank;
+      save(); renderAll(); Rent.closeSheet(); Rent.toast(`已記錄：從 ${bank} 繳 ${card} ${cmoney(amt,'TWD')}`);
+    };
+  });
+}
+
+// 總覽「待繳」：卡費也列進去（繳款日前 3 天開始）
+(function(){
+  if(typeof Recur === 'undefined') return;
+  const od = Recur.dues;
+  Recur.dues = function(){
+    const out = od.apply(this, arguments), T = cardTodayN();
+    (DB.settings.creditCards||[]).forEach(card=>{
+      const b = cardBill(card); if(!b || !(b.bill.total > 0) || b.paid.length || b.daysLeft > 3) return;
+      out.push({ kind:'card', id: card, ym: b.st.ym, name: card + ' 卡費', amount: cmoney(b.bill.total,'TWD'), daysLeft: b.daysLeft, due: b.st.due, sub: '台幣・' + (+b.st.ym.slice(5)) + ' 月帳單' });
+    });
+    out.sort((a,b)=>a.daysLeft-b.daysLeft);
+    return out;
+  };
+})();
+
+// ── 分期：新增（已經在分期中的）／編輯 ──
+function openInstForm(id, card){
+  const editing = id ? instList().find(x=>x.id===id) : null;
+  const cards = DB.settings.creditCards || [];
+  const f = editing ? JSON.parse(JSON.stringify(editing)) : { id:'', card: card || cards[0] || '', name:'', total:'', periods:'6', paidBefore:'0', rem:'first', firstYm: n2d(cardTodayN()).slice(0,7), cat: DB.settings.categories[0] || '不計統計', sub:'', note:'', active:true };
+  const postedN = editing ? instPosted(editing).length : 0;
+  let confirmDel = false;
+  function draw(sh){
+    let h = `<div class="grab"></div><div class="sh"><h2>${editing ? '編輯分期' : '新增分期'}</h2><button class="ib" data-act="close">${Rent.ic('x')}</button></div>`;
+    if(!editing) h += `<div class="hint" style="margin:0 2px 12px">這裡是給<b>已經在分期中</b>的消費用。新的分期，直接「記一筆」選信用卡、勾「分期付款」就好。</div>`;
+    h += `<div class="two"><div class="fld"><label>哪張卡</label><select class="in" id="if-card">${cards.map(c=>`<option${c===f.card?' selected':''}>${escH(c)}</option>`).join('')}</select></div>
+      <div class="fld"><label>買了什麼</label><input class="in" id="if-name" value="${escH(f.name)}" placeholder="例：iPhone 17"></div></div>`;
+    h += `<div class="two"><div class="fld"><label>總金額（台幣）</label><input class="in" id="if-total" inputmode="decimal" value="${escH(f.total)}"></div>
+      <div class="fld"><label>分幾期</label><input class="in" id="if-periods" inputmode="numeric" value="${escH(f.periods)}"></div></div>`;
+    h += `<div class="two"><div class="fld"><label>已經出帳幾期</label><input class="in" id="if-paidBefore" inputmode="numeric" value="${escH(f.paidBefore)}"></div>
+      <div class="fld"><label>下一期在幾月的帳單</label><input class="in" type="month" id="if-firstYm" value="${escH(f.firstYm)}"></div></div>`;
+    h += `<div class="hint" style="margin:-6px 2px 12px">已經出帳的期數<b>不會補記</b>。之後每一期會在那個月的結帳日自動記一筆（算支出、加到這張卡的未繳）。</div>`;
+    h += `<div class="fld"><label>除不盡的零頭放在</label><div class="seg"><button type="button" data-rem="first" class="${f.rem!=='last'?'on':''}">第一期</button><button type="button" data-rem="last" class="${f.rem==='last'?'on':''}">最後一期</button></div><div class="hint" id="if-split"></div></div>`;
+    h += `<div class="two"><div class="fld"><label>記帳類別</label><select class="in" id="if-cat">${Rent.catOptions(f.cat || '不計統計')}</select></div><div class="fld" id="if-sub-wrap"></div></div>`;
+    h += `<div class="fld"><label>備註（選填）</label><input class="in" id="if-note" value="${escH(f.note)}"></div>`;
+    if(editing && postedN) h += `<div class="hint" style="margin:-6px 2px 12px">已經自動記了 ${postedN} 期。改了金額或期數，已記的會用新的金額重新記。</div>`;
+    h += `<div class="ferr"></div><div class="acts">${editing ? '<button type="button" class="btn dng" id="if-del" style="flex:0 0 auto;padding:0 16px">刪除</button>' : ''}<button type="button" class="btn pri" id="if-save">${Rent.ic('check')}儲存</button></div>`;
+    sh.innerHTML = h;
+    const subs = subsOf(f.cat);
+    sh.querySelector('#if-sub-wrap').innerHTML = subs.length ? `<label>小類（選填）</label><select class="in" id="if-sub"><option value="">不分</option>${subs.map(x=>`<option${x===f.sub?' selected':''}>${escH(x)}</option>`).join('')}</select>` : '';
+    sh.querySelectorAll('[data-rem]').forEach(b=>b.onclick = ()=>{ grab(sh); f.rem = b.dataset.rem; draw(sh); });
+    sh.querySelector('#if-cat').onchange = ()=>{ grab(sh); f.sub = ''; draw(sh); };
+    ['if-total','if-periods'].forEach(i=>sh.querySelector('#'+i).oninput = ()=>{ grab(sh); split(sh); });
+    sh.querySelector('#if-save').onclick = ()=>doSave(sh);
+    const del = sh.querySelector('#if-del');
+    if(del) del.onclick = ()=>{
+      if(!confirmDel){ confirmDel = true; del.textContent = postedN ? `連同已記的 ${postedN} 筆刪除？` : '確定刪除？'; return; }
+      DB.transactions = DB.transactions.filter(t=>t.instId!==f.id);
+      DB.installments = instList().filter(x=>x.id!==f.id);
+      save(); renderAll(); Rent.closeSheet(); Rent.toast('已刪除分期');
+    };
+    split(sh);
+  }
+  function split(sh){
+    const el = sh.querySelector('#if-split'), n = Math.round(num(f.periods)), t = num(f.total); if(!el) return;
+    if(!(n>0 && t>0)){ el.textContent = ''; return; }
+    const a1 = splitAmount(t,n,1,'TWD',f.rem), aN = splitAmount(t,n,n,'TWD',f.rem), mid = splitAmount(t,n,Math.min(2,n),'TWD',f.rem);
+    el.textContent = a1===aN ? '每期 ' + cmoney(a1,'TWD') : (f.rem==='last' ? '每期 ' + cmoney(mid,'TWD') + '，最後一期 ' + cmoney(aN,'TWD') : '第一期 ' + cmoney(a1,'TWD') + '，之後每期 ' + cmoney(mid,'TWD'));
+  }
+  function grab(sh){
+    ['card','name','total','periods','paidBefore','firstYm','cat','note'].forEach(k=>{ const el = sh.querySelector('#if-'+k); if(el) f[k] = el.value; });
+    const se = sh.querySelector('#if-sub'); f.sub = se ? se.value : '';
+  }
+  function doSave(sh){
+    grab(sh); Rent.hideErr(sh);
+    const n = Math.round(num(f.periods)), k = Math.round(num(f.paidBefore)), t = Math.round(num(String(f.total).replace(/,/g,'')));
+    if(!f.card) return Rent.showErr(sh, '請先到設定新增信用卡');
+    if(!ccInfoOf(f.card)) return Rent.showErr(sh, '「' + f.card + '」還沒設定結帳日，請到 設定 → 信用卡 填');
+    if(!(t>0)) return Rent.showErr(sh, '請填總金額');
+    if(!(n>=2 && n<=120)) return Rent.showErr(sh, '分期要 2–120 期');
+    if(!(k>=0 && k<n)) return Rent.showErr(sh, '已經出帳的期數要小於總期數');
+    if(!/^\d{4}-\d{2}$/.test(f.firstYm||'')) return Rent.showErr(sh, '請選下一期的帳單月份');
+    const item = { id: f.id || ('i_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6)), card: f.card, name: String(f.name).trim() || '分期', total: t, periods: n, paidBefore: k,
+      rem: f.rem==='last'?'last':'first', firstYm: f.firstYm, cat: f.cat || '不計統計', sub: f.sub || '', note: String(f.note||'').trim(), active: true };
+    const i = instList().findIndex(x=>x.id===item.id);
+    if(i>=0){ DB.transactions = DB.transactions.filter(t=>t.instId!==item.id); DB.installments[i] = item; } else instList().push(item);
+    const added = postInstallments();
+    save(); renderAll(); Rent.closeSheet();
+    Rent.toast(`已${editing?'更新':'新增'}「${item.name}」${added ? '，已記 ' + added + ' 期' : ''}`);
+  }
+  Rent.openSheet('', draw);
+}
+
+// ── 記一筆：刷卡時可以勾「分期付款」──
+function instFormVisible(){
+  const pay = (document.getElementById('tx-pay')||{}).value;
+  return _editIdx === null && (DB.settings.creditCards||[]).includes(pay);
+}
+function renderInstOption(){
+  const g = document.getElementById('tx-inst-grp'); if(!g) return;
+  const show = instFormVisible();
+  g.style.display = show ? '' : 'none';
+  if(!show){ document.getElementById('tx-inst-check').checked = false; }
+  const on = show && document.getElementById('tx-inst-check').checked;
+  document.getElementById('tx-inst-detail').style.display = on ? '' : 'none';
+  const adv = document.getElementById('tx-adv-addon'); if(adv && on){ adv.style.display = 'none'; document.getElementById('tx-adv-check').checked = false; }
+  if(on) instHint();
+}
+let _instRem = 'first';
+function pickInstRem(v){ _instRem = v; document.querySelectorAll('#tx-inst-detail [data-irem]').forEach(b=>b.classList.toggle('on', b.dataset.irem===v)); instHint(); }
+function instHint(){
+  const el = document.getElementById('tx-inst-hint'); if(!el) return;
+  const n = Math.round(Number(document.getElementById('tx-inst-n').value)), t = Math.round(Number(document.getElementById('tx-amt').value)||0);
+  const card = document.getElementById('tx-pay').value, info = ccInfoOf(card);
+  if(!info){ el.innerHTML = `<span style="color:var(--amb)">「${escH(card)}」還沒設定結帳日，請先到 設定 → 信用卡 填</span>`; return; }
+  if(!(n>=2 && t>0)){ el.textContent = '填金額和期數，會顯示每期多少'; return; }
+  const ym = firstStmtYm(document.getElementById('tx-date').value || localToday(), info);
+  const a1 = splitAmount(t,n,1,'TWD',_instRem), aN = splitAmount(t,n,n,'TWD',_instRem), mid = splitAmount(t,n,Math.min(2,n),'TWD',_instRem);
+  el.textContent = (a1===aN ? '每期 ' + cmoney(a1,'TWD') : (_instRem==='last' ? '每期 ' + cmoney(mid,'TWD') + '，最後一期 ' + cmoney(aN,'TWD') : '第一期 ' + cmoney(a1,'TWD') + '，之後每期 ' + cmoney(mid,'TWD'))) +
+    `。第一期在 ${+ym.slice(5)} 月帳單（${md(dayIn(ym, info.stmt))} 自動記），每期算支出、加到這張卡的未繳。`;
+}
+function saveInstFromForm(){
+  const date = document.getElementById('tx-date').value, curr = document.getElementById('tx-curr').value, card = document.getElementById('tx-pay').value;
+  const total = Math.round(Number(document.getElementById('tx-amt').value)||0), n = Math.round(Number(document.getElementById('tx-inst-n').value));
+  const stat = document.getElementById('tx-stat').checked, cat = stat ? document.getElementById('tx-cat').value : '不計統計';
+  const item = document.getElementById('tx-item').value.trim(), note = document.getElementById('tx-note').value;
+  const info = ccInfoOf(card);
+  if(!date){ alert('請填日期'); return; }
+  if(curr !== 'TWD'){ alert('信用卡分期只能是台幣'); return; }
+  if(!info){ alert('「' + card + '」還沒設定結帳日和繳款日。\n請先到 設定 → 信用卡 填好，App 才知道每個月哪天記下一期。'); return; }
+  if(!(total>0)){ alert('請填金額（分期的總金額）'); return; }
+  if(!(n>=2 && n<=120)){ alert('分期要 2–120 期'); return; }
+  const it = { id: 'i_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), card, name: item || cat, total, periods: n, paidBefore: 0, rem: _instRem,
+    firstYm: firstStmtYm(date, info), cat, sub: curSub() || '', note, active: true, bought: date };
+  instList().push(it);
+  const added = postInstallments();
+  save(); closeModal('modal-tx'); renderAll();
+  Rent.toast(`已建立分期「${it.name}」${n} 期，每期約 ${cmoney(splitAmount(total,n,2>n?1:2,'TWD',_instRem),'TWD')}` + (added ? '，已記第一期' : `，第一期在 ${+it.firstYm.slice(5)} 月帳單`));
+}
+
+// 分期自動記的明細：不能在明細直接改或刪（改了會跟分期對不上），改到分期那裡處理
+(function(){
+  const oEdit = window.editTx, oDel = window.delTx, oSave = window.saveTx;
+  if(typeof oEdit === 'function') window.editTx = function(i){ const t = DB.transactions[i]; if(t && t.instId){ openInstForm(t.instId); return; } return oEdit.apply(this, arguments); };
+  if(typeof oDel === 'function') window.delTx = function(i){ const t = DB.transactions[i]; if(t && t.instId){ alert('這筆是分期自動記的。\n要改或刪除，請到 總覽 → 信用卡 → 分期中，點那筆分期。'); return; } return oDel.apply(this, arguments); };
+  if(typeof oSave === 'function') window.saveTx = function(){ if(_editIdx === null && instFormVisible() && document.getElementById('tx-inst-check').checked) return saveInstFromForm(); return oSave.apply(this, arguments); };
+  const wrap = fn => function(){ const r = fn.apply(this, arguments); try{ renderInstOption(); }catch(e){} return r; };
+  if(typeof openTxModal === 'function') openTxModal = wrap(openTxModal);
+  if(typeof onTxPayChange === 'function') onTxPayChange = wrap(onTxPayChange);
+  if(typeof onTxAdvCheck === 'function') onTxAdvCheck = wrap(onTxAdvCheck);
+  // 存檔重畫時：補記到期的分期、更新總覽信用卡和設定頁
+  const oRender = window.renderAll;
+  window.renderAll = function(){
+    if(typeof _ready !== 'undefined' && _ready && !_conflictOpen){ try{ if(postInstallments()) { save(); } }catch(e){ console.error(e); } }
+    const r = oRender.apply(this, arguments);
+    try{ renderCardsOverview(); renderCcDates(); }catch(e){ console.error('信用卡：', e); }
+    return r;
+  };
 })();
 
 // ════════════════════════════════════════
