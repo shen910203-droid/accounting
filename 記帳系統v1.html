@@ -579,6 +579,12 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 .adv-amt,.kpi b,.sum-val,.big{white-space:nowrap;overflow:hidden}
 .rp .kpi b,.rp .big{white-space:nowrap;overflow:hidden}
 
+/* ---------- 13.11：設定頁區塊收合 ---------- */
+#page-settings .card.fold.collapsed > :not(:first-child){display:none!important}
+#page-settings .fold-head{display:flex;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none}
+#page-settings .card.fold.collapsed > .fold-head{margin-bottom:0}
+#page-settings .fold-head::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
+#page-settings .card.fold.collapsed > .fold-head::after{transform:rotate(-45deg)}
 /* ---------- 13.10：類別圖案 / 小類 ---------- */
 .cat-ic{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;
   background:color-mix(in srgb,var(--c1,var(--dim)) 16%,transparent);color:var(--c1,var(--dim))}
@@ -618,7 +624,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.10 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.11 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -645,7 +651,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.10 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.11 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -2807,7 +2813,8 @@ function dataIssues(){
     }
   });
   // 3) 租務繳費 / 每月固定的帳戶
-  (DB.rent.payments||[]).forEach(p=>{ if(p.acct && acctCurrency(p.acct)!=='AUD') out.push({ i:-1, t:{ date:p.paidDate, item:'租務繳費', amount:p.amount, currency:'AUD' }, msg:`租務繳費用了「${p.acct}」，不是澳幣帳戶` }); });
+  (DB.rent.payments||[]).forEach(p=>{ const rc = (DB.rent.contracts||[]).find(c=>c.id===p.contractId), rcur = rc && rc.currency==='TWD' ? 'TWD' : 'AUD';
+    if(p.acct && acctCurrency(p.acct)!==rcur) out.push({ i:-1, t:{ date:p.paidDate, item:'租務繳費', amount:p.amount, currency:rcur }, msg:`租務繳費用了「${p.acct}」，不是${rcur==='TWD'?'台幣':'澳幣'}帳戶` }); });
   (DB.recurring||[]).forEach(r=>{ if(r.account && acctCurrency(r.account)!==(r.currency==='AUD'?'AUD':'TWD')) out.push({ i:-1, t:{ date:'', item:r.name, amount:r.amount, currency:r.currency }, msg:`每月固定「${r.name}」的預設帳戶「${r.account}」和幣別不一致` }); });
   return out;
 }
@@ -2824,7 +2831,7 @@ function runDataCheck(){
       ${x.i>=0 ? `<button class="btn btn-ghost" style="height:32px;margin-top:6px;font-size:12.5px;" onclick="editTx(${x.i})">編輯這筆</button>` : ''}</div>`;
   }).join('') + '<div class="text-muted" style="margin-top:8px;">按「編輯這筆」直接修正，改完會自動重新檢查。信用卡費的提示如果金額是對的，請到上面「信用卡期初未繳」填當時已經欠的金額。</div>';
 }
-function refreshDataCheck(){ const el = document.getElementById('data-check'); if(el && el.innerHTML.trim()) runDataCheck(); }
+function refreshDataCheck(){ const el = document.getElementById('data-check'); if(el && el.innerHTML.trim()) (window._raw_runDataCheck || runDataCheck)(); }
 function convertToFx(i){
   const t = DB.transactions[i]; if(!t || t.cat!=='內部轉帳') return;
   const fromC = acctCurrency(t.intFrom), toC = acctCurrency(t.intTo);
@@ -2958,6 +2965,7 @@ function buildReminders(contracts, payments, T) {
   var out = [];
   contracts.forEach(function (c) {
     var a = analyze(c, payments, T), w = TYPE_WORDS[c.type] || TYPE_WORDS.other, nm = cname(c);
+    var money = function (x) { return cmoney(x, c.currency === 'TWD' ? 'TWD' : 'AUD'); };
     if (a.next) {
       var n = a.next, per = md(n.from) + '–' + md(n.to) + '（' + n.days + ' 天）';
       if (n.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + nm + ' ' + money(n.amount), detail: w.t + ' · 期間 ' + per });
@@ -3092,12 +3100,25 @@ const Rent = (function () {
   function today() { var d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAYMS); }
   function round2(x) { return rround2(x); }
 
+  var statCur = 'AUD';
   var tab = 'home', recTab = 'pay', recFilter = 'all', showEnded = false, calBack = 1, calOff = 0, statRange = '6m', calNeedsScroll = true;
   var BARS = [];
   function weekStart() { return S().weekStart === 1 ? 1 : 0; }
 
   /* ---------- 帳戶與類別（記帳連動用） ---------- */
   function auAccounts() { return [].concat(DB.settings.auBanks, ['現金（AUD）']); }
+  // 13.11：租約可選幣別（舊租約沒有 currency = 澳幣）。台幣和澳幣的帳戶、金額、合計一律分開
+  function curOf(c) { return c && c.currency === 'TWD' ? 'TWD' : 'AUD'; }
+  function curName(cur) { return cur === 'TWD' ? '台幣' : '澳幣'; }
+  function acctsFor(cur) { return cur === 'TWD' ? [].concat(DB.settings.twBanks, ['現金']) : auAccounts(); }
+  function cm(x, cur) { return cmoney(x, cur === 'TWD' ? 'TWD' : 'AUD'); }
+  function cmOf(c, x) { return cm(x, curOf(c)); }
+  // 分幣別的合計：{AUD:…, TWD:…} → 「A$520.00 · NT$8,000」，不會加在一起
+  function cmMulti(o, sep) {
+    var ks = ['AUD', 'TWD'].filter(function (k) { return Math.abs(o[k] || 0) > 0.004; });
+    return ks.length ? ks.map(function (k) { return cm(o[k], k); }).join(sep || ' · ') : cm(0, Object.keys(o).length === 1 ? Object.keys(o)[0] : 'AUD');
+  }
+  function addTo(o, k, v) { o[k] = (o[k] || 0) + v; }
   function defaultCat(type) {
     var cats = DB.settings.categories || [];
     var pick = function (names) { for (var i = 0; i < names.length; i++) if (cats.indexOf(names[i]) >= 0) return names[i]; return null; };
@@ -3141,7 +3162,7 @@ const Rent = (function () {
       if (p.kind === 'bond') bondPaid += a;
       if (p.kind === 'refund') { refunded += a; if (!lastRefund || String(p.paidDate) >= String(lastRefund.paidDate)) lastRefund = p; }
       if (!p.acct) return;                     // 選了「不記入記帳」或從租務本搬來的舊資料
-      var base = { date: p.paidDate, currency: 'AUD', note: p.note || '', rentPaymentId: p.id, rentContractId: cid, rentRole: 'main' };
+      var base = { date: p.paidDate, currency: curOf(c), note: p.note || '', rentPaymentId: p.id, rentContractId: cid, rentRole: 'main' };
       if (p.kind === 'rent' || p.kind === 'other') {
         if (!(a > 0)) return;
         var per = p.kind === 'rent' && p.from && p.to ? ' ' + md(d2n(p.from)) + '–' + md(d2n(p.to)) : '';
@@ -3159,8 +3180,8 @@ const Rent = (function () {
     var cut = rround2(bondPaid - refunded);
     if (lastRefund && lastRefund.acct && cut > 0) {
       var dcat = c.cat || defaultCat(c.type), dsub = validSub(dcat, c.sub);
-      var drec = { cat: dcat, date: lastRefund.paidDate, ts: ts(lastRefund, 'deduct'), currency: 'AUD', item: nm + ' 押金被扣',
-        note: '押金 ' + money(bondPaid) + '，退回 ' + money(refunded), amount: cut, payMethod: '押金扣除', rentPaymentId: lastRefund.id, rentContractId: cid, rentRole: 'deduct' };
+      var drec = { cat: dcat, date: lastRefund.paidDate, ts: ts(lastRefund, 'deduct'), currency: curOf(c), item: nm + ' 押金被扣',
+        note: '押金 ' + cmOf(c, bondPaid) + '，退回 ' + cmOf(c, refunded), amount: cut, payMethod: '押金扣除', rentPaymentId: lastRefund.id, rentContractId: cid, rentRole: 'deduct' };
       if (dsub) drec.sub = dsub;
       DB.transactions.push(drec);
     }
@@ -3180,7 +3201,7 @@ const Rent = (function () {
     else if (action === 'savePayment') {
       var prev = st.payments.find(function (x) { return x.id === p.item.id; });
       var oldCid = prev && prev.contractId;
-      up(st.payments, p.item); if (p.item.acct) st.lastAcct = p.item.acct;
+      up(st.payments, p.item); if (p.item.acct) { if (curOf(getC(p.item.contractId)) === 'TWD') st.lastAcctTWD = p.item.acct; else st.lastAcct = p.item.acct; }
       relinkContract(p.item.contractId);
       if (oldCid && oldCid !== p.item.contractId) relinkContract(oldCid);   // 編輯時換了租約：舊租約也要重算
     }
@@ -3229,19 +3250,21 @@ const Rent = (function () {
       var n = x.a.next; if (!n || n.daysLeft > 0 || x.a.status === 'upcoming') return;
       var over = n.daysLeft < 0;
       h += '<div class="alert ' + (over ? 'over' : 'due') + '"><div class="ai">' + ic(over ? 'alert' : 'clock') + '</div><div class="at"><b>' +
-        esc(cname(x.c)) + (over ? ' 已逾期 ' + (-n.daysLeft) + ' 天' : ' 今天要繳') + '</b><span>' + money(n.amount) + ' · ' + md(n.from) + '–' + md(n.to) + '</span></div>' +
+        esc(cname(x.c)) + (over ? ' 已逾期 ' + (-n.daysLeft) + ' 天' : ' 今天要繳') + '</b><span>' + cmOf(x.c, n.amount) + ' · ' + md(n.from) + '–' + md(n.to) + '</span></div>' +
         '<button class="btn sm ' + (over ? 'dng' : 'pri') + '" data-act="payFor" data-id="' + x.c.id + '">記繳費</button></div>';
     });
-    var weekly = 0, held = 0, monthPaid = 0;
+    var weekly = {}, held = {}, monthPaid = {};
     var m0 = n2d(T).slice(0, 7);
     list.forEach(function (x) {
-      if (x.a.status === 'active') weekly += x.a.rate / x.a.cycle * 7;
-      held += x.a.bondHeld;
+      var k = curOf(x.c);
+      if (x.a.status === 'active') addTo(weekly, k, x.a.rate / x.a.cycle * 7);
+      if (x.a.bondHeld) addTo(held, k, x.a.bondHeld);
     });
-    st.payments.forEach(function (p) { if ((p.kind === 'rent' || p.kind === 'other') && String(p.paidDate).slice(0, 7) === m0) monthPaid += num(p.amount); });
-    h += '<div class="kpis"><div class="kpi"><small>每週固定支出</small><b>' + money(Math.round(weekly)) + '</b></div>' +
-      '<div class="kpi"><small>本月已付</small><b>' + money(monthPaid) + '</b></div>' +
-      '<div class="kpi"><small>押金在外</small><b>' + money(held) + '</b></div></div>';
+    Object.keys(weekly).forEach(function (k) { weekly[k] = k === 'TWD' ? Math.round(weekly[k]) : Math.round(weekly[k]); });
+    st.payments.forEach(function (p) { if ((p.kind === 'rent' || p.kind === 'other') && String(p.paidDate).slice(0, 7) === m0) addTo(monthPaid, curOf(getC(p.contractId)), num(p.amount)); });
+    h += '<div class="kpis"><div class="kpi"><small>每週固定支出</small><b>' + cmMulti(weekly, '<br>') + '</b></div>' +
+      '<div class="kpi"><small>本月已付</small><b>' + cmMulti(monthPaid, '<br>') + '</b></div>' +
+      '<div class="kpi"><small>押金在外</small><b>' + cmMulti(held, '<br>') + '</b></div></div>';
     var live = list.filter(function (x) { return x.a.status !== 'ended'; });
     var ended = list.filter(function (x) { return x.a.status === 'ended'; });
     h += '<div class="sec"><h3>租約</h3><button class="btn ghost" data-act="newContract">' + ic('plus') + '新增</button></div>';
@@ -3257,7 +3280,7 @@ const Rent = (function () {
   function cardHTML(c, a, T) {
     var t = tinfo(c), w = tword(c), n = a.next;
     var badge = a.status === 'upcoming' ? '<span class="badge up">即將開始</span>' : a.status === 'ended' ? '<span class="badge">已結束</span>' : '<span class="badge on">進行中</span>';
-    var sub = [t.t, c.party, money(a.rate) + '/' + cycleTxt(c), c.mode === 'post' ? '後繳' : '先繳'].filter(Boolean).join(' · ');
+    var sub = [t.t, c.party, cmOf(c, a.rate) + '/' + cycleTxt(c), c.mode === 'post' ? '後繳' : '先繳'].filter(Boolean).join(' · ');
     var h = '<div class="ccard" style="' + cvars(c) + '"><div class="ch"><div class="cic">' + ic(t.icon) + '</div><div class="cn"><b>' + esc(cname(c)) + '</b><span>' + esc(sub) + '</span></div>' + badge + '</div>';
     var label, big, pill, prog = null, progCls = '';
     if (a.status === 'upcoming') {
@@ -3278,11 +3301,11 @@ const Rent = (function () {
     h += '<div class="cmain"><div><small>' + label + '</small><div class="big">' + big + '</div></div>' + pill + '</div>';
     if (prog != null && a.status !== 'ended') h += '<div class="prog ' + progCls + '"><i style="width:' + prog.toFixed(0) + '%"></i></div>';
     if (n) {
-      h += '<div class="crow"><span>' + (a.status === 'upcoming' ? '第一期' : '下次繳費') + '</span><b>' + mdw(n.due) + ' · ' + money(n.amount) + '</b></div>';
+      h += '<div class="crow"><span>' + (a.status === 'upcoming' ? '第一期' : '下次繳費') + '</span><b>' + mdw(n.due) + ' · ' + cmOf(c, n.amount) + '</b></div>';
       h += '<div class="crow"><span>涵蓋期間</span><b>' + md(n.from) + ' – ' + md(n.to) + '（' + n.days + ' 天）</b></div>';
     }
     if (a.end != null) h += '<div class="crow"><span>' + w.out + '日</span><b>' + mdw(a.end) + (a.status === 'active' ? ' · 剩 ' + (a.end - T) + ' 天' : '') + '</b></div>';
-    var bond = bondText(a);
+    var bond = bondText(a, c);
     if (bond) h += '<div class="crow"><span>押金</span><b class="' + bond.cls + '">' + bond.t + '</b></div>';
     h += '<div class="cact">';
     if (n) h += '<button class="btn pri sm" data-act="payFor" data-id="' + c.id + '">' + ic('plus') + '記這期繳費</button>';
@@ -3292,7 +3315,8 @@ const Rent = (function () {
     return h;
   }
 
-  function bondText(a) {
+  function bondText(a, c) {
+    var money = function (x) { return cmOf(c, x); };
     if (a.bondSettled) {
       var cut = round2(a.bondPaid - a.refunded);
       return cut > 0 ? { t: '已退 ' + money(a.refunded) + '（扣 ' + money(cut) + '）', cls: 'amb' } : { t: '已全額退回 ' + money(a.refunded), cls: 'grn' };
@@ -3387,7 +3411,7 @@ const Rent = (function () {
           var cs = Math.max(s.f, w0) - w0 + 1, sp = Math.min(s.t, w6) - Math.max(s.f, w0) + 1;
           var cls = 'bar k-' + s.k + (s.f < w0 ? ' cl' : '') + (s.t > w6 ? ' cr' : '');
           var label;
-          if (s.k === 'paid') label = short + ' · ' + money(s.p.amount);
+          if (s.k === 'paid') label = short + ' · ' + cmOf(c, s.p.amount);
           else if (s.k === 'over') label = short + ' · 逾期';
           else if (s.k === 'owe') label = short + ' · 待繳';
           else label = (L.x.a.next && s.f <= L.x.a.next.due && L.x.a.next.due <= s.t + 1 ? md(L.x.a.next.due) + ' 繳 · ' : '') + short;
@@ -3435,7 +3459,7 @@ const Rent = (function () {
     if (s.k === 'paid') {
       var p = s.p, f = d2n(p.from), t = d2n(p.to);
       h += kv('類型', tinfo(c).t + ' · 租金') + kv('涵蓋期間', md(f) + ' – ' + md(t) + '（' + (t - f + 1) + ' 天）') +
-        kv('金額', '<span style="font-size:18px">' + money(p.amount) + '</span>') + kv('繳費日', mdw(d2n(p.paidDate))) +
+        kv('金額', '<span style="font-size:18px">' + cmOf(c, p.amount) + '</span>') + kv('繳費日', mdw(d2n(p.paidDate))) +
         kv('方式', esc(p.method || '—')) + kv('記帳', p.acct ? esc(p.acct) : '<span class="mut">不記入記帳</span>') + (p.note ? kv('備註', esc(p.note)) : '');
       h += '</div><div class="acts"><button class="btn" data-act="editPay" data-id="' + p.id + '">' + ic('edit') + '編輯這筆</button></div>';
     } else {
@@ -3445,7 +3469,7 @@ const Rent = (function () {
       var title = s.k === 'over' ? '<span class="red">逾期未繳</span>' : s.k === 'owe' ? '<span class="amb">待繳</span>' : '尚未到期';
       h += kv('狀態', title) + kv('未涵蓋期間', md(g.f) + ' – ' + md(g.t) + '（' + (g.t - g.f + 1) + ' 天）');
       if (range.due != null) h += kv('應繳日', mdw(range.due));
-      h += kv('這期金額', money(range.amt) + '（' + md(range.f) + '–' + md(range.t) + '）');
+      h += kv('這期金額', cmOf(c, range.amt) + '（' + md(range.f) + '–' + md(range.t) + '）');
       h += '</div><div class="acts"><button class="btn pri" data-act="payRange" data-id="' + c.id + '" data-f="' + range.f + '" data-t="' + range.t + '">' + ic('plus') + '記這期繳費</button></div>';
     }
     openSheet(h);
@@ -3469,8 +3493,8 @@ const Rent = (function () {
         ps.forEach(function (p) { var k = String(p.paidDate).slice(0, 7); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(p); });
         if (!ps.length) h += '<div class="empty"><p>這份租約還沒有紀錄</p></div>';
         order.forEach(function (k) {
-          var sum = 0; groups[k].forEach(function (p) { if (p.kind === 'rent' || p.kind === 'other') sum += num(p.amount); });
-          h += '<div class="mgroup"><h4><span>' + k.slice(0, 4) + ' 年 ' + (+k.slice(5)) + ' 月</span><span>支出 ' + money(sum) + '</span></h4><div class="list">';
+          var sum = {}; groups[k].forEach(function (p) { if (p.kind === 'rent' || p.kind === 'other') addTo(sum, curOf(getC(p.contractId)), num(p.amount)); });
+          h += '<div class="mgroup"><h4><span>' + k.slice(0, 4) + ' 年 ' + (+k.slice(5)) + ' 月</span><span>支出 ' + cmMulti(sum) + '</span></h4><div class="list">';
           groups[k].forEach(function (p) { h += payRow(p); });
           h += '</div></div>';
         });
@@ -3483,7 +3507,7 @@ const Rent = (function () {
         var a = analyze(c, st.payments, T);
         var stt = a.status === 'upcoming' ? '即將開始' : a.status === 'ended' ? '已結束' : '進行中';
         h += '<button class="row" data-act="editContract" data-id="' + c.id + '" style="' + cvars(c) + '"><i class="rb"></i><div class="rt"><b>' + esc(cname(c)) + '<span class="kb">' + stt + '</span></b><span>' +
-          tinfo(c).t + ' · ' + md(a.start) + (a.end != null ? ' – ' + md(a.end) : ' 起') + ' · ' + money(a.rate) + '/' + cycleTxt(c) + '</span></div><span class="amt mut" style="font-size:12.5px">累計 ' + money(a.rentPaid + a.otherPaid) + '</span></button>';
+          tinfo(c).t + ' · ' + md(a.start) + (a.end != null ? ' – ' + md(a.end) : ' 起') + ' · ' + cmOf(c, a.rate) + '/' + cycleTxt(c) + '</span></div><span class="amt mut" style="font-size:12.5px">累計 ' + cmOf(c, a.rentPaid + a.otherPaid) + '</span></button>';
       });
       if (!cs.length) h += '<div class="empty"><p>還沒有租約</p></div>';
       h += '</div><button class="btn wide" style="margin-top:12px;height:46px" data-act="newContract">' + ic('plus') + '新增租約</button>';
@@ -3497,7 +3521,7 @@ const Rent = (function () {
     else sub = KINDS[p.kind];
     sub += ' · ' + md(d2n(p.paidDate)) + ' 付' + (p.method ? ' · ' + p.method : '') + (p.acct ? ' · ' + p.acct : '') + (p.note ? ' · ' + p.note : '');
     var kb = p.kind === 'rent' ? '' : '<span class="kb ' + p.kind + '">' + KINDS[p.kind] + '</span>';
-    var amt = p.kind === 'refund' ? '<span class="amt grn">+' + money(p.amount) + '</span>' : '<span class="amt">' + money(p.amount) + '</span>';
+    var amt = p.kind === 'refund' ? '<span class="amt grn">+' + cmOf(c, p.amount) + '</span>' : '<span class="amt">' + cmOf(c, p.amount) + '</span>';
     return '<button class="row" data-act="editPay" data-id="' + p.id + '" style="' + cvars(c) + '"><i class="rb"></i><div class="rt"><b>' + esc(cname(c)) + kb + '</b><span>' + esc(sub) + '</span></div>' + amt + '</button>';
   }
 
@@ -3506,7 +3530,13 @@ const Rent = (function () {
     var el = $('#r-stat'), T = today(), st = S();
     var td = new Date(T * DAYMS), Y = td.getUTCFullYear(), M = td.getUTCMonth();
     var curKey = Y + '-' + pad2(M + 1);
-    var spend = st.payments.filter(function (p) { return (p.kind === 'rent' || p.kind === 'other') && /^\d{4}-\d{2}/.test(p.paidDate || ''); });
+    // 13.11：統計一次只看一種幣別（台幣、澳幣不加在一起）
+    var curs = []; st.contracts.forEach(function (c) { var k = curOf(c); if (curs.indexOf(k) < 0) curs.push(k); });
+    if (!curs.length) curs = ['AUD'];
+    if (curs.indexOf(statCur) < 0) statCur = curs[0];
+    var inCur = function (c) { return curOf(c) === statCur; };
+    var money = function (x) { return cm(x, statCur); };
+    var spend = st.payments.filter(function (p) { return (p.kind === 'rent' || p.kind === 'other') && /^\d{4}-\d{2}/.test(p.paidDate || '') && inCur(getC(p.contractId)); });
     var months = [], startY, startM;
     if (statRange === 'year') { startY = Y; startM = 0; }
     else if (statRange === 'all') {
@@ -3530,7 +3560,9 @@ const Rent = (function () {
     var rangeTxt = statRange === 'year' ? Y + ' 年（1 月至今）' : statRange === 'all' ? '全部期間（' + f0.slice(0, 4) + '/' + (+f0.slice(5)) + ' 起）' : '近 6 個月';
     var h = '<div class="statbar"><div class="seg">' + [['6m', '近 6 個月'], ['year', '今年'], ['all', '全部期間']].map(function (r) {
       return '<button data-act="statRange" data-v="' + r[0] + '" class="' + (statRange === r[0] ? 'on' : '') + '">' + r[1] + '</button>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + (curs.length > 1 ? '<div class="seg" style="margin-top:8px">' + ['AUD', 'TWD'].map(function (k) {
+      return '<button data-act="statCur" data-v="' + k + '" class="' + (statCur === k ? 'on' : '') + '">' + curName(k) + ' ' + k + '</button>';
+    }).join('') + '</div>' : '') + '</div>';
     h += '<div class="stat-grid"><div class="panel"><h3>' + rangeTxt + '支出</h3><div class="hero"><b>' + money(total) + '</b><small>依繳費日計算，不含押金</small>' +
       '<span class="sub">本月 ' + money(monthNow) + (months.length > 1 ? ' · 平均每月 ' + money(Math.round(total / months.length)) : '') + '</span></div>';
     h += '<div class="split">' + ['stay', 'car', 'other'].map(function (k) { return total ? '<i style="width:' + (sum[k] / total * 100) + '%;background:' + col[k] + '"></i>' : ''; }).join('') + '</div>';
@@ -3542,7 +3574,7 @@ const Rent = (function () {
       return '<div class="bcol' + (m === curKey ? ' cur' : '') + '"><span class="bv">' + (x ? money(Math.round(x)) : '') + '</span><div class="bstack" style="height:' + Math.max(2, x / maxM * 120) + 'px">' +
         ['stay', 'car', 'other'].map(function (k) { return b[k] ? '<i style="height:' + (b[k] / x * 100) + '%;background:' + col[k] + '"></i>' : ''; }).join('') + '</div><small>' + yr + mm + '月</small></div>';
     }).join('') + '</div></div></div>';
-    var list = analyzed(), any = false, sumDay = 0;
+    var list = analyzed().filter(function (x) { return inCur(x.c); }), any = false, sumDay = 0;
     h += '<div style="display:grid;gap:14px;align-content:start"><div class="panel"><h3>每日成本（進行中）</h3>';
     list.forEach(function (x) {
       if (x.a.status !== 'active') return; any = true;
@@ -3568,7 +3600,7 @@ const Rent = (function () {
       var days = a.merged.reduce(function (n, m) { return n + (m.t - m.f + 1); }, 0);
       var endTxt = a.end != null ? ymd(a.end, Y) : (a.status === 'upcoming' ? '' : '至今');
       var stt = a.status === 'upcoming' ? '即將開始' : a.status === 'ended' ? '已結束' : '進行中';
-      var b = bondText(a);
+      var b = bondText(a, c);
       h += '<div class="row" style="' + cvars(c) + '"><i class="rb"></i><div class="rt"><b>' + esc(cname(c)) + '<span class="kb">' + stt + '</span></b><span>' +
         tinfo(c).t + ' · ' + ymd(a.start, Y) + (endTxt ? ' – ' + endTxt : ' 起') + (days ? ' · 已繳 ' + days + ' 天' : '') + (days && tot ? ' · 平均 ' + money(round2(tot / days)) + '/天' : '') + '</span></div>' +
         '<span class="amt">' + money(tot) + (b ? '<small>押金 ' + b.t + '</small>' : '') + '</span></div>';
@@ -3581,11 +3613,11 @@ const Rent = (function () {
   function ymd(n, curY) { var t = new Date(n * DAYMS); return (t.getUTCFullYear() !== curY ? t.getUTCFullYear() + '/' : '') + (t.getUTCMonth() + 1) + '/' + t.getUTCDate(); }
 
   function exportCSV() {
-    var rows = [['繳費日', '租約', '類型', '對象', '款項', '期間起', '期間迄', '天數', '金額(AUD)', '方式', '記帳帳戶', '備註']];
+    var rows = [['繳費日', '租約', '類型', '對象', '款項', '期間起', '期間迄', '天數', '金額', '幣別', '方式', '記帳帳戶', '備註']];
     var ps = S().payments.slice().sort(function (x, y) { return (x.paidDate || '').localeCompare(y.paidDate || ''); });
     ps.forEach(function (p) {
       var c = getC(p.contractId) || {}, f = d2n(p.from), t = d2n(p.to);
-      rows.push([p.paidDate, cname(c), (TYPES[c.type] || TYPES.other).t, c.party || '', KINDS[p.kind] || '', p.from, p.to, f != null && t != null ? t - f + 1 : '', num(p.amount), p.method || '', p.acct || '', p.note || '']);
+      rows.push([p.paidDate, cname(c), (TYPES[c.type] || TYPES.other).t, c.party || '', KINDS[p.kind] || '', p.from, p.to, f != null && t != null ? t - f + 1 : '', num(p.amount), curOf(c), p.method || '', p.acct || '', p.note || '']);
     });
     var csv = '﻿' + rows.map(function (r) {
       return r.map(function (v) {
@@ -3633,13 +3665,15 @@ const Rent = (function () {
     var T = today();
     var editing = opts.id ? st.payments.find(function (p) { return p.id === opts.id; }) : null;
     if (opts.id && !editing) { toast('找不到這筆紀錄', 'err'); return; }
-    var accts = auAccounts();
-    var defAcct = st.lastAcct && accts.indexOf(st.lastAcct) >= 0 ? st.lastAcct : accts[0];
+    var accts = [], defAcct = '';
     var f = editing ? clone(editing) : {
       id: '', contractId: opts.contractId || defaultContractId(), kind: opts.kind || 'rent',
       amount: '', paidDate: n2d(T), from: '', to: '', method: '轉帳', note: '', acct: defAcct, cat: ''
     };
     if (f.acct == null) f.acct = '';
+    function lastAcctOf(cur) { var acs = acctsFor(cur), la = cur === 'TWD' ? st.lastAcctTWD : st.lastAcct; return la && acs.indexOf(la) >= 0 ? la : (acs[0] || ''); }
+    accts = acctsFor(curOf(getC(f.contractId)));
+    if (!editing) f.acct = lastAcctOf(curOf(getC(f.contractId)));
     var touched = !!editing, confirmDel = false;
     function C() { return getC(f.contractId); }
     function A() { return analyze(C(), st.payments.filter(function (p) { return p.id !== f.id; }), T); }
@@ -3676,9 +3710,9 @@ const Rent = (function () {
           '<div class="qk"><button type="button" data-n="1">1 期</button><button type="button" data-n="2">2 期</button><button type="button" data-n="4">4 期</button></div>' +
           '<div class="info" id="pf-info"></div><div id="pf-warn"></div></div>';
       }
-      h += '<div class="fld"><label>' + (f.kind === 'refund' ? '退回金額（被扣光就填 0）' : '金額（澳幣）') + '</label><div class="money"><input class="in" id="pf-amt" inputmode="decimal" value="' + esc(f.amount) + '" placeholder="0"></div>' +
-        (f.kind === 'rent' ? '<div class="hint">' + esc(cname(c)) + ' 每' + cycleTxt(c) + ' ' + money(a.rate) + '，期間改了金額會自動按天數換算（手動改過就不動）</div>' : '') +
-        (f.kind === 'bond' && a.bondPaid > 0 ? '<div class="warn warn">' + ic('alert') + '<span>這份租約已經記過押金 ' + money(a.bondPaid) + '</span></div>' : '') + '</div>';
+      h += '<div class="fld"><label>' + (f.kind === 'refund' ? '退回金額（' + curName(curOf(c)) + '，被扣光就填 0）' : '金額（' + curName(curOf(c)) + '）') + '</label><div class="money"><input class="in" id="pf-amt" inputmode="decimal" value="' + esc(f.amount) + '" placeholder="0"></div>' +
+        (f.kind === 'rent' ? '<div class="hint">' + esc(cname(c)) + ' 每' + cycleTxt(c) + ' ' + cmOf(c, a.rate) + '，期間改了金額會自動按天數換算（手動改過就不動）</div>' : '') +
+        (f.kind === 'bond' && a.bondPaid > 0 ? '<div class="warn warn">' + ic('alert') + '<span>這份租約已經記過押金 ' + cmOf(c, a.bondPaid) + '</span></div>' : '') + '</div>';
       h += '<div class="fld"><label>' + (f.kind === 'refund' ? '退回日期' : '付款日期') + '</label><input class="in" type="date" id="pf-date" value="' + esc(f.paidDate) + '"></div>';
       // 記帳連動
       var acctLbl = f.kind === 'refund' ? '退回的錢存進哪個帳戶' : '從哪個帳戶付（會在明細記一筆）';
@@ -3719,7 +3753,7 @@ const Rent = (function () {
       st.payments.forEach(function (p) {
         if (p.contractId !== f.contractId || p.kind !== 'rent' || p.id === f.id) return;
         var x = d2n(p.from), y = d2n(p.to);
-        if (x != null && y != null && x <= Tt && y >= F) w.push({ lvl: 'warn', t: '和 ' + md(x) + '–' + md(y) + '（' + money(p.amount) + '）那筆重疊，可能重複繳' });
+        if (x != null && y != null && x <= Tt && y >= F) w.push({ lvl: 'warn', t: '和 ' + md(x) + '–' + md(y) + '（' + cmOf(C(), p.amount) + '）那筆重疊，可能重複繳' });
       });
       if (F < a.start) w.push({ lvl: 'warn', t: '早於' + tword(C()).in + '日 ' + md(a.start) });
       if (a.end != null && Tt > a.end) w.push({ lvl: 'warn', t: '超過' + tword(C()).out + '日 ' + md(a.end) });
@@ -3732,7 +3766,9 @@ const Rent = (function () {
       var se = $('#pf-sub', sh); if (se) f.sub = se.value; else if (ce) f.sub = '';
     }
     function bind(sh) {
-      $$('[data-c]', sh).forEach(function (b) { b.onclick = function () { grabSel(sh); f.contractId = b.dataset.c; f.cat = ''; f.sub = null; if (!editing) prefill(); draw(sh); }; });
+      $$('[data-c]', sh).forEach(function (b) { b.onclick = function () { grabSel(sh); f.contractId = b.dataset.c; f.cat = ''; f.sub = null;
+        var nc = curOf(getC(f.contractId)); accts = acctsFor(nc); if (f.acct && accts.indexOf(f.acct) < 0) f.acct = lastAcctOf(nc);
+        if (!editing) prefill(); draw(sh); }; });
       var pce = $('#pf-cat', sh); if (pce) pce.onchange = function () { grabSel(sh); f.sub = ''; draw(sh); };
       $$('[data-k]', sh).forEach(function (b) {
         b.onclick = function () {
@@ -3782,7 +3818,7 @@ const Rent = (function () {
       if (!raw || isNaN(parseFloat(raw.replace(/[^0-9.\-]/g, '')))) return showErr(sh, '請填金額');
       if (amt < 0 || (amt === 0 && f.kind !== 'refund')) return showErr(sh, '金額要大於 0');
       if (d2n(f.paidDate) == null) return showErr(sh, '請選擇日期');
-      if (f.acct && accts.indexOf(f.acct) < 0 && !(editing && editing.acct === f.acct)) return showErr(sh, '帳戶「' + f.acct + '」不是澳幣帳戶');
+      if (f.acct && accts.indexOf(f.acct) < 0) return showErr(sh, '帳戶「' + f.acct + '」不是' + curName(curOf(getC(f.contractId))) + '帳戶');
       if (f.kind === 'rent') {
         var errs = rentWarnings(A(), d2n(f.from), d2n(f.to)).filter(function (w) { return w.lvl === 'err'; });
         if (errs.length) return showErr(sh, errs[0].t);
@@ -3794,7 +3830,7 @@ const Rent = (function () {
         sub: (f.kind === 'rent' || f.kind === 'other') ? validSub(f.cat || (getC(f.contractId) || {}).cat || '', f.sub || '') : ''
       };
       busyBtn(btn, true);
-      commit('savePayment', { item: item }).then(function () { closeSheet(); toast((editing ? '已更新 ' : '已記錄 ') + money(item.amount) + (item.acct ? '，明細已同步' : '')); });
+      commit('savePayment', { item: item }).then(function () { closeSheet(); toast((editing ? '已更新 ' : '已記錄 ') + cmOf(getC(item.contractId), item.amount) + (item.acct ? '，明細已同步' : '')); });
     }
     openSheet('', draw);
   }
@@ -3810,11 +3846,15 @@ const Rent = (function () {
     var T = today();
     var f = editing ? clone(editing) : { id: '', type: 'stay', name: '', party: '', start: n2d(T), end: '', rate: '', cycle: '7', mode: 'pre', bond: '', note: '', cat: '' };
     var noEnd = !f.end, confirmDel = false;
+    var lockCur = !!editing && S().payments.some(function (p) { return p.contractId === f.id; });
     function draw(sh) {
       var cyc = String(Math.round(num(f.cycle)) || 7), custom = cyc !== '7' && cyc !== '14';
       var w = TYPE_WORDS[f.type];
       var h = '<div class="grab"></div><div class="sh"><h2>' + (editing ? '編輯租約' : '新增租約') + '</h2><button class="ib" data-act="close">' + ic('x') + '</button></div>';
       h += '<div class="fld"><label>類型</label><div class="seg">' + ['stay', 'car', 'other'].map(function (k) { return '<button type="button" data-t="' + k + '" class="' + (f.type === k ? 'on' : '') + '">' + TYPES[k].t + '</button>'; }).join('') + '</div></div>';
+      h += '<div class="fld"><label>幣別</label><div class="seg">' + ['AUD', 'TWD'].map(function (k) {
+        return '<button type="button" data-cur="' + k + '" class="' + (curOf(f) === k ? 'on' : '') + '"' + (lockCur && curOf(f) !== k ? ' disabled style="opacity:.35"' : '') + '>' + curName(k) + ' ' + k + '</button>';
+      }).join('') + '</div>' + (lockCur ? '<div class="hint">這份租約已經有繳費紀錄，不能改幣別（避免台幣和澳幣混在一起）</div>' : '') + '</div>';
       h += '<div class="two"><div class="fld"><label>名稱</label><input class="in" id="cf-name" value="' + esc(f.name) + '" placeholder="' + (f.type === 'car' ? '例：Corolla' : '例：Abby 的房間') + '"></div>' +
         '<div class="fld"><label>對象</label><input class="in" id="cf-party" value="' + esc(f.party) + '" placeholder="' + (f.type === 'car' ? '車主 / 車行' : '房東 / 二房東') + '"></div></div>';
       h += '<div class="two"><div class="fld"><label>' + w.in + '日</label><input class="in" type="date" id="cf-start" value="' + esc(f.start) + '"></div>' +
@@ -3822,7 +3862,7 @@ const Rent = (function () {
       h += '<label class="chk" style="margin:-6px 2px 14px"><input type="checkbox" id="cf-noend"' + (noEnd ? ' checked' : '') + '>還沒確定' + w.out + '日（持續中）</label>';
       h += '<div class="fld"><label>繳費週期</label><div class="seg"><button type="button" data-cy="7" class="' + (cyc === '7' ? 'on' : '') + '">每週</button><button type="button" data-cy="14" class="' + (cyc === '14' ? 'on' : '') + '">每兩週</button><button type="button" data-cy="x" class="' + (custom ? 'on' : '') + '">自訂天數</button></div>' +
         (custom ? '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><input class="in" id="cf-cycle" inputmode="numeric" value="' + esc(cyc) + '" style="width:110px"><span class="mut">天一期</span></div>' : '') + '</div>';
-      h += '<div class="two"><div class="fld"><label>每期金額（澳幣）</label><div class="money"><input class="in" id="cf-rate" inputmode="decimal" value="' + esc(f.rate) + '" placeholder="200"></div></div>' +
+      h += '<div class="two"><div class="fld"><label>每期金額（' + curName(curOf(f)) + '）</label><div class="money"><input class="in" id="cf-rate" inputmode="decimal" value="' + esc(f.rate) + '" placeholder="200"></div></div>' +
         '<div class="fld"><label>押金（沒有填 0）</label><div class="money"><input class="in" id="cf-bond" inputmode="decimal" value="' + esc(f.bond) + '" placeholder="0"></div></div></div>';
       h += '<div class="fld"><label>什麼時候繳</label><div class="seg"><button type="button" data-md="pre" class="' + (f.mode !== 'post' ? 'on' : '') + '">先繳（住之前）</button><button type="button" data-md="post" class="' + (f.mode === 'post' ? 'on' : '') + '">後繳（住完再繳）</button></div>' +
         '<div class="hint">' + (f.mode === 'post' ? '例：10/18–10/24 這期，10/25 提醒你繳' : '例：已繳到 10/17，10/18 提醒你繳下一期') + '</div></div>';
@@ -3841,6 +3881,7 @@ const Rent = (function () {
     function bind(sh) {
       $$('[data-t]', sh).forEach(function (b) { b.onclick = function () { grab(sh); var wasDef = f.cat === defaultCat(f.type); f.type = b.dataset.t; if (wasDef) { f.cat = defaultCat(f.type); f.sub = ''; } draw(sh); }; });
       var cce = $('#cf-cat', sh); if (cce) cce.onchange = function () { grab(sh); f.sub = ''; draw(sh); };
+      $$('[data-cur]', sh).forEach(function (b) { b.onclick = function () { if (lockCur) return; grab(sh); f.currency = b.dataset.cur; draw(sh); }; });
       $$('[data-cy]', sh).forEach(function (b) { b.onclick = function () { grab(sh); f.cycle = b.dataset.cy === 'x' ? (f.cycle === '7' || f.cycle === '14' ? '30' : f.cycle) : b.dataset.cy; draw(sh); }; });
       $$('[data-md]', sh).forEach(function (b) { b.onclick = function () { grab(sh); f.mode = b.dataset.md; draw(sh); }; });
       $('#cf-noend', sh).onchange = function () { grab(sh); noEnd = this.checked; if (noEnd) f.end = ''; draw(sh); };
@@ -3865,7 +3906,7 @@ const Rent = (function () {
       var item = {
         id: f.id || uid('c'), type: f.type, name: String(f.name).trim(), party: String(f.party).trim(), start: f.start, end: noEnd ? '' : f.end,
         rate: String(round2(num(f.rate))), cycle: String(cy), mode: f.mode === 'post' ? 'post' : 'pre', bond: String(round2(num(f.bond))), note: String(f.note || '').trim(),
-        cat: f.cat || defaultCat(f.type), sub: validSub(f.cat || defaultCat(f.type), f.sub || '')
+        cat: f.cat || defaultCat(f.type), sub: validSub(f.cat || defaultCat(f.type), f.sub || ''), currency: curOf(f)
       };
       busyBtn(btn, true);
       commit('saveContract', { item: item }).then(function () { closeSheet(); toast(editing ? '租約已更新' : '已新增租約'); });
@@ -3903,7 +3944,7 @@ const Rent = (function () {
     var newC = srcC.filter(function (c) { return !haveC[c.id]; }), newP = srcP.filter(function (p) { return !haveP[p.id]; });
     var total = srcP.reduce(function (s, p) { return s + ((p.kind === 'rent' || p.kind === 'other') ? num(p.amount) : 0); }, 0);
     if (!newC.length && !newP.length) { alert('租務本的資料都已經在這裡了，沒有新的可以匯入。'); return; }
-    if (!confirm('從租務本（' + source + '）找到：\n\n' + srcC.length + ' 份租約、' + srcP.length + ' 筆繳費（租金＋其他合計 ' + money(total) + '）\n其中新的：' + newC.length + ' 份租約、' + newP.length + ' 筆繳費\n\n' +
+    if (!confirm('從租務本（' + source + '）找到：\n\n' + srcC.length + ' 份租約、' + srcP.length + ' 筆繳費（租金＋其他合計 ' + cm(total, 'AUD') + '）\n其中新的：' + newC.length + ' 份租約、' + newP.length + ' 筆繳費\n\n' +
       '⚠️ 這些舊繳費「不會」在明細產生支出，避免和你以前手動記的重複。\n之後在這裡新記的繳費才會自動進明細。\n\n確定匯入？')) return;
     var before = clone(st);
     var T = today();
@@ -3964,6 +4005,7 @@ const Rent = (function () {
       case 'recFilter': recFilter = t.dataset.v; renderRec(); break;
       case 'export': exportCSV(); break;
       case 'statRange': statRange = t.dataset.v; renderStat(); break;
+      case 'statCur': statCur = t.dataset.v; renderStat(); break;
       case 'calMore': loadOlder(); break;
       case 'import': importRentBook(); break;
       default: if (act.indexOf('rec-') === 0) Recur.act(act, t);
@@ -4153,7 +4195,7 @@ const Recur = (function () {
     var T = today(), out = [];
     Rent.analyzed().forEach(function (x) {
       var n = x.a.next; if (!n || x.a.status === 'upcoming' || n.daysLeft > 2) return;
-      out.push({ kind: 'rent', id: x.c.id, name: cname(x.c), amount: cm(n.amount, 'AUD'), daysLeft: n.daysLeft, due: n.due, sub: '租務 · 澳幣 · ' + md(n.from) + '–' + md(n.to) });
+      out.push({ kind: 'rent', id: x.c.id, name: cname(x.c), amount: cm(n.amount, x.c.currency === 'TWD' ? 'TWD' : 'AUD'), daysLeft: n.daysLeft, due: n.due, sub: '租務 · ' + (x.c.currency === 'TWD' ? '台幣' : '澳幣') + ' · ' + md(n.from) + '–' + md(n.to) });
     });
     list().forEach(function (r) {
       if (r.active === false) return;
@@ -4190,6 +4232,44 @@ try {
     p.remove();
   }
 } catch (e) {}
+// ── 13.11：彈出視窗打開時固定後面的頁面 ──
+// 以前在視窗上滑動，iPhone 會把滑動傳到後面的頁面，關掉視窗才發現頁面跑到很遠的地方（例：設定頁選類別圖案）
+(function () {
+  let lockedY = null;
+  const anyOpen = () => !!document.querySelector('.modal-overlay.open, .rp.ov.open');
+  function sync() {
+    const open = anyOpen();
+    if (open && lockedY === null) {
+      lockedY = window.scrollY;
+      const b = document.body.style;
+      b.position = 'fixed'; b.top = (-lockedY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+    } else if (!open && lockedY !== null) {
+      const y = lockedY; lockedY = null;
+      const b = document.body.style;
+      b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+      window.scrollTo(0, y);
+    }
+  }
+  new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+})();
+// ── 13.11：設定頁每個區塊預設收起來，點標題展開／收回 ──
+(function () {
+  document.querySelectorAll('#page-settings > .card').forEach(card => {
+    const t = card.firstElementChild;
+    if (!t || !t.classList.contains('card-title')) return;
+    card.classList.add('fold', 'collapsed');
+    t.classList.add('fold-head');
+    t.setAttribute('role', 'button');
+    t.addEventListener('click', () => card.classList.toggle('collapsed'));
+  });
+  // 從別的地方跳過來看結果（例：總覽「資料有問題 → 查看」）時，自動展開那個區塊
+  const openFold = id => { const el = document.getElementById(id); const c = el && el.closest('.card.fold'); if (c) c.classList.remove('collapsed'); };
+  [['runDataCheck', 'data-check'], ['runDateCheck', 'date-check']].forEach(([fn, id]) => {
+    const orig = window[fn]; if (typeof orig !== 'function') return;
+    window['_raw_' + fn] = orig;   // 存檔後背景重新檢查用這個，不要每次都把區塊打開
+    window[fn] = function () { openFold(id); return orig.apply(this, arguments); };
+  });
+})();
 // ════════════════════════════════════════
 // 編輯明細（改完所有連動一起更新：餘額、統計、代墊、欠款、押金、每月固定）
 // ════════════════════════════════════════

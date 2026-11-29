@@ -403,6 +403,7 @@ function buildReminders(contracts, payments, T) {
   var out = [];
   contracts.forEach(function (c) {
     var a = analyze(c, payments, T), w = TYPE_WORDS[c.type] || TYPE_WORDS.other, nm = cname(c);
+    var money = function (x) { return cmoney(x, c.currency === 'TWD' ? 'TWD' : 'AUD'); };
     if (a.next) {
       var n = a.next, per = md(n.from) + '–' + md(n.to) + '（' + n.days + ' 天）';
       if (n.daysLeft === 0) out.push({ level: 'due', title: '今天要繳：' + nm + ' ' + money(n.amount), detail: w.t + ' · 期間 ' + per });
