@@ -579,6 +579,19 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
 .adv-amt,.kpi b,.sum-val,.big{white-space:nowrap;overflow:hidden}
 .rp .kpi b,.rp .big{white-space:nowrap;overflow:hidden}
 
+/* ---------- 13.12：版面校正 ---------- */
+/* 金額框是 52 高，同一排的下拉選單也用 52，兩個框一樣高 */
+#tx-cc-card,#tx-income-acc,#dep-pay{height:52px}
+/* 同一排兩欄：標籤高度不同時，輸入框還是對齊在底部 */
+.rp .two{align-items:end}
+/* iPhone：日期欄位的字會往上飄（同送貨 App 的處理） */
+input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appearance:none;line-height:44px;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input::-webkit-datetime-edit{padding:0}
+/* 租務頁有自己的「記繳費」，不需要右下角的「記一筆」 */
+body[data-page="rent"] .fab{display:none}
+/* 窄螢幕：租務首頁三個合計格子改成兩個一排，金額不被切掉（不四捨五入） */
+@media (max-width:389px){.rp .kpis{grid-template-columns:1fr 1fr}.rp .kpis .kpi:last-child{grid-column:1 / -1}}
 /* ---------- 13.12：信用卡 ---------- */
 .cc-date-row{gap:8px;flex-wrap:wrap}
 .cc-date-row .cc-name{flex:1;min-width:110px;font-size:13.5px;font-weight:700}
@@ -839,7 +852,7 @@ html.standalone:not(.sb-blur) #pin-lock{background:linear-gradient(var(--bg) 0,r
   <div class="card">
     <div class="card-title">Email 提醒</div>
     <div class="text-muted" style="margin:0 0 10px;line-height:1.6;">每天早上約 05:40（布里斯本時間）檢查一次：房租／租車要繳或逾期、租約 7 天後到期、退租後押金未退、每月固定繳款快到期或逾期。有事才寄信。</div>
-    <div class="fg"><label class="fl">收件信箱（空白＝寄給試算表擁有者的 Gmail）</label><input type="email" id="set-remind-email" placeholder="你的 Gmail"></div>
+    <div class="fg"><label class="fl">收件信箱</label><input type="email" id="set-remind-email" placeholder="空白＝寄給試算表擁有者的 Gmail"></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn btn-ghost" style="flex:1;" onclick="saveReminderEmail()">儲存信箱</button>
       <button class="btn btn-ghost" style="flex:1;" onclick="sendTestEmail(this)">寄測試信</button>
@@ -3236,9 +3249,12 @@ const Rent = (function () {
   function cm(x, cur) { return cmoney(x, cur === 'TWD' ? 'TWD' : 'AUD'); }
   function cmOf(c, x) { return cm(x, curOf(c)); }
   // 分幣別的合計：{AUD:…, TWD:…} → 「A$520.00 · NT$8,000」，不會加在一起
+  // 首頁小格子用：整數不顯示 .00（A$200.00 → A$200），格子才放得下
+  function cmShort(x, cur) { var s = cm(x, cur); return cur !== 'TWD' && Math.abs(rround2(num(x)) % 1) < 0.004 ? s.replace(/\.00$/, '') : s; }
   function cmMulti(o, sep) {
+    var f = sep === '<br>' ? cmShort : cm;
     var ks = ['AUD', 'TWD'].filter(function (k) { return Math.abs(o[k] || 0) > 0.004; });
-    return ks.length ? ks.map(function (k) { return cm(o[k], k); }).join(sep || ' · ') : cm(0, Object.keys(o).length === 1 ? Object.keys(o)[0] : 'AUD');
+    return ks.length ? ks.map(function (k) { return f(o[k], k); }).join(sep || ' · ') : f(0, Object.keys(o).length === 1 ? Object.keys(o)[0] : 'AUD');
   }
   function addTo(o, k, v) { o[k] = (o[k] || 0) + v; }
   function defaultCat(type) {
@@ -3841,14 +3857,14 @@ const Rent = (function () {
         (f.kind === 'bond' && a.bondPaid > 0 ? '<div class="warn warn">' + ic('alert') + '<span>這份租約已經記過押金 ' + cmOf(c, a.bondPaid) + '</span></div>' : '') + '</div>';
       h += '<div class="fld"><label>' + (f.kind === 'refund' ? '退回日期' : '付款日期') + '</label><input class="in" type="date" id="pf-date" value="' + esc(f.paidDate) + '"></div>';
       // 記帳連動
-      var acctLbl = f.kind === 'refund' ? '退回的錢存進哪個帳戶' : '從哪個帳戶付（會在明細記一筆）';
+      var acctLbl = f.kind === 'refund' ? '存進哪個帳戶' : '從哪個帳戶付';
       var opts2 = accts.map(function (x) { return '<option' + (x === f.acct ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
         (f.acct && accts.indexOf(f.acct) < 0 ? '<option selected>' + esc(f.acct) + '</option>' : '') +
         '<option value=""' + (!f.acct ? ' selected' : '') + '>不記入記帳（只記在租務）</option>';
       h += '<div class="two"><div class="fld"><label>' + acctLbl + '</label><select class="in" id="pf-acct">' + opts2 + '</select></div>';
       if (f.kind === 'rent' || f.kind === 'other') h += '<div class="fld"><label>記帳類別</label><select class="in" id="pf-cat">' + catOptions(f.cat || c.cat || defaultCat(c.type)) + '</select></div>';
       else h += '<div class="fld"><label>記帳類別</label><div class="in" style="display:flex;align-items:center;color:var(--mut)">' + (f.kind === 'bond' ? '押金（不計統計）' : '押金退回') + '</div></div>';
-      h += '</div>';
+      h += '</div><div class="hint" style="margin:-6px 2px 12px">選了帳戶會在明細記一筆；選「不記入記帳」就只記在租務。</div>';
       if (f.kind === 'rent' || f.kind === 'other') {
         var pcat = f.cat || c.cat || defaultCat(c.type);
         var psub = f.sub != null ? f.sub : (pcat === (c.cat || defaultCat(c.type)) ? (c.sub || '') : '');
@@ -4432,6 +4448,12 @@ try {
     }
   }
   new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+})();
+// ── 13.12：目前在哪一頁記在 <body data-page>（租務頁隱藏「記一筆」）──
+(function () {
+  const o = window.showPage; if (typeof o !== 'function') return;
+  window.showPage = function (name) { const r = o.apply(this, arguments); document.body.dataset.page = name; return r; };
+  document.body.dataset.page = (document.querySelector('.page.active') || {}).id ? document.querySelector('.page.active').id.replace('page-', '') : 'overview';
 })();
 // ── 13.11：設定頁每個區塊預設收起來，點標題展開／收回 ──
 (function () {
