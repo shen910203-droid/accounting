@@ -639,6 +639,7 @@ body[data-page="rent"] .fab{display:none}
 .chips-row{display:flex;flex-wrap:wrap;gap:7px}
 .sub-chip{height:34px;padding:0 13px;border-radius:17px;background:var(--card2);border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--mut)}
 .sub-chip.on{background:color-mix(in srgb,var(--c1) 18%,transparent);border-color:var(--c1);color:var(--c1)}
+.sub-chip.sub-add{border-style:dashed;background:transparent;color:var(--c1)}
 #cat-breakdown{margin-top:12px}
 .cb-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}
 .cb-row .cat-ic{width:26px;height:26px;border-radius:8px}
@@ -658,7 +659,7 @@ body[data-page="rent"] .fab{display:none}
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.12 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.13 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -685,7 +686,7 @@ body[data-page="rent"] .fab{display:none}
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.12 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.13 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -3267,9 +3268,8 @@ const Rent = (function () {
   // 13.10：小類（選填）下拉選單；這個大類沒有小類就不顯示
   function subsFor(cat) { return typeof subsOf === 'function' ? subsOf(cat) : []; }
   function subField(cat, sel, id) {
-    var subs = subsFor(cat); if (!subs.length) return '';
-    return '<div class="fld"><label>小類（選填）</label><select class="in" id="' + id + '"><option value="">不分</option>' +
-      subs.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>';
+    var s = typeof subSelectHtml === 'function' ? subSelectHtml(cat, sel, id) : ''; if (!s) return '';
+    return '<div class="fld"><label>小類（選填）</label>' + s + '</div>';
   }
   function validSub(cat, sub) { return sub && subsFor(cat).indexOf(sub) >= 0 ? sub : ''; }
   function catOptions(sel) {
@@ -4877,13 +4877,49 @@ function renderSubChips(preset){
   const grp = document.getElementById('tx-sub-grp'); if(!grp) return;
   const main = curMainCat(), subs = main ? subsOf(main) : [];
   if(!subs.includes(_subSel)) _subSel = '';
-  if(!subs.length){ grp.style.display = 'none'; return; }
+  if(!canHaveSub(main)){ grp.style.display = 'none'; return; }
   grp.style.display = '';
   const color = catStyleOf(main).color;
-  document.getElementById('tx-sub').innerHTML = ['', ...subs].map(x=>
-    `<button type="button" class="sub-chip${x===_subSel?' on':''}" style="--c1:${color}" onclick="pickSub(this.dataset.v)" data-v="${escH(x)}">${x ? escH(x) : '不分'}</button>`).join('');
+  document.getElementById('tx-sub').innerHTML = (subs.length ? ['', ...subs] : []).map(x=>
+    `<button type="button" class="sub-chip${x===_subSel?' on':''}" style="--c1:${color}" onclick="pickSub(this.dataset.v)" data-v="${escH(x)}">${x ? escH(x) : '不分'}</button>`).join('') +
+    `<button type="button" class="sub-chip sub-add" style="--c1:${color}" onclick="newSubChip()">＋ 新增小類</button>`;
 }
 function pickSub(v){ _subSel = v || ''; renderSubChips(); }
+function newSubChip(){ const main = curMainCat(); const v = promptNewSub(main); if(v){ _subSel = v; renderSubChips(); } }
+
+// ── 13.13：填表單時直接新增小類（記一筆的「＋」、各表單小類下拉的「＋ 新增小類…」）──
+const SUB_NEW = '__newsub__';
+// 只有使用者自己的支出大類才有小類（不計統計、系統類別沒有）
+function canHaveSub(cat){ return !!cat && (DB.settings.categories||[]).includes(cat); }
+// 問名稱 → 存進這個大類 → 回傳新名稱（取消或不合格回傳 ''）
+function promptNewSub(cat){
+  if(!canHaveSub(cat)) return '';
+  const v = (prompt(`新增「${cat}」的小類：`, '') || '').trim();
+  if(!v) return '';
+  if(v === SUB_NEW){ alert('這個名稱不能用，請換一個'); return ''; }
+  const s = catMeta(), list = subsOf(cat).slice();
+  if(list.includes(v)) return v;   // 已經有了就直接選它
+  list.push(v); s.subcats[cat] = list;
+  save(); try{ renderCatSettings(); }catch(e){}
+  return v;
+}
+// 下拉選單：不分 + 現有小類 + 「＋ 新增小類…」
+function subSelectHtml(cat, sel, id){
+  if(!canHaveSub(cat)) return '';
+  const subs = subsOf(cat);
+  return `<select class="in" id="${id}" data-subcat="${escH(cat)}"><option value="">不分</option>` +
+    subs.map(x=>`<option${x===sel?' selected':''}>${escH(x)}</option>`).join('') +
+    `<option value="${SUB_NEW}">＋ 新增小類…</option></select>`;
+}
+// 任何小類下拉選到「＋ 新增小類…」：問名稱、加進選單並選好；取消就回到原本的選項
+document.addEventListener('focusin', e=>{ const t = e.target; if(t && t.dataset && t.dataset.subcat != null && t.value !== SUB_NEW) t.dataset.prev = t.value; }, true);
+document.addEventListener('change', e=>{
+  const t = e.target; if(!t || !t.dataset || t.dataset.subcat == null || t.value !== SUB_NEW) return;
+  const v = promptNewSub(t.dataset.subcat);
+  if(!v){ t.value = t.dataset.prev || ''; return; }
+  if(![...t.options].some(o=>o.value===v)){ const o = document.createElement('option'); o.textContent = v; t.insertBefore(o, t.querySelector(`option[value="${SUB_NEW}"]`)); }
+  t.value = v; t.dataset.prev = v;
+}, true);
 function curSub(){ const main = curMainCat(); return main && _subSel && subsOf(main).includes(_subSel) ? _subSel : ''; }
 // 編輯存檔：小類跟著表單；換了大類或選「不分」就拿掉
 function setRecSub(rec){ const sb = curSub(); if(sb) rec.sub = sb; else delete rec.sub; }
@@ -5198,8 +5234,8 @@ function openInstForm(id, card){
     if(editing && postedN) h += `<div class="hint" style="margin:-6px 2px 12px">已經自動記了 ${postedN} 期。改了金額或期數，已記的會用新的金額重新記。</div>`;
     h += `<div class="ferr"></div><div class="acts">${editing ? '<button type="button" class="btn dng" id="if-del" style="flex:0 0 auto;padding:0 16px">刪除</button>' : ''}<button type="button" class="btn pri" id="if-save">${Rent.ic('check')}儲存</button></div>`;
     sh.innerHTML = h;
-    const subs = subsOf(f.cat);
-    sh.querySelector('#if-sub-wrap').innerHTML = subs.length ? `<label>小類（選填）</label><select class="in" id="if-sub"><option value="">不分</option>${subs.map(x=>`<option${x===f.sub?' selected':''}>${escH(x)}</option>`).join('')}</select>` : '';
+    const subSel = subSelectHtml(f.cat, f.sub, 'if-sub');
+    sh.querySelector('#if-sub-wrap').innerHTML = subSel ? `<label>小類（選填）</label>${subSel}` : '';
     sh.querySelectorAll('[data-rem]').forEach(b=>b.onclick = ()=>{ grab(sh); f.rem = b.dataset.rem; draw(sh); });
     sh.querySelector('#if-cat').onchange = ()=>{ grab(sh); f.sub = ''; draw(sh); };
     ['if-total','if-periods'].forEach(i=>sh.querySelector('#'+i).oninput = ()=>{ grab(sh); split(sh); });
