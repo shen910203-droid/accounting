@@ -659,7 +659,7 @@ body[data-page="rent"] .fab{display:none}
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.13 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.14 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -686,7 +686,7 @@ body[data-page="rent"] .fab{display:none}
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.13 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.14 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -943,7 +943,7 @@ body[data-page="rent"] .fab{display:none}
     <div class="fg full" id="tx-inst-grp" style="display:none;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;">
         <input type="checkbox" id="tx-inst-check" onchange="renderInstOption()" style="width:16px;height:16px;flex-shrink:0;">
-        <span>分期付款（金額填總價，每個月結帳日自動記當期）</span>
+        <span>分期付款（金額填總價，每期自動記當期金額）</span>
       </label>
       <div id="tx-inst-detail" style="display:none;margin-top:10px;">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -5046,7 +5046,8 @@ function toggleCatOpen(c){ _catOpen = _catOpen===c ? '' : c; try{ renderPieChart
 // ════════════════════════════════════════
 // 資料：DB.settings.ccInfo = { 卡名: {stmt, due} }（每月幾號結帳、幾號繳款）
 //       DB.installments = [{id, card, name, total, periods, paidBefore, rem, firstYm, cat, sub, note, active}]
-//         firstYm = 第 (paidBefore+1) 期出帳的月份；每期在那個月的結帳日自動記一筆（算支出、加到這張卡的未繳）
+//         firstYm = 第 (paidBefore+1) 期出帳的月份；13.14 起每期在那期帳單週期的第一天（上期結帳日隔天）自動記一筆，跟銀行一樣（算支出、加到這張卡的未繳）
+//         剛刷卡的第一期記在刷卡日（bought）
 //       分期自動記的明細：instId + instNo；繳卡費的明細：cat '信用卡費' + ccStmt（哪個月的帳單）
 // 規則：刷卡（含分期每一期）= 支出；繳卡費 = 不是支出，只是錢從銀行移到信用卡。信用卡一律台幣。
 
@@ -5065,7 +5066,13 @@ function instSummary(it){
   return { n, done: Math.min(n, done), left: Math.max(0, n - done), remain: rround2(remain), next: done < n ? { no: done + 1, ym: instYm(it, done + 1) } : null };
 }
 
-// 到了結帳日就自動記當期（App 打開、回到 App、存檔重畫時檢查）；回傳這次新記了幾筆
+// 第 no 期記帳的日子：那期帳單週期的第一天（上期結帳日隔天）；剛刷卡的第一期用刷卡日
+function instPostDay(it, info, no){
+  let d = ccStmt(info, instYm(it, no)).from;
+  if(it.bought && no === Math.round(num(it.paidBefore)) + 1){ const b = d2n(it.bought); if(b != null && b > d) d = b; }
+  return d;
+}
+// 週期一開始就自動記當期（App 打開、回到 App、存檔重畫時檢查）；回傳這次新記了幾筆
 function postInstallments(){
   const T = cardTodayN(); let added = 0;
   instList().forEach(it=>{
@@ -5073,7 +5080,7 @@ function postInstallments(){
     const info = ccInfoOf(it.card); if(!info) return;
     const n = Math.round(num(it.periods)), k = Math.round(num(it.paidBefore));
     for(let no = k + 1; no <= n; no++){
-      const ym = instYm(it, no), d = dayIn(ym, info.stmt);
+      const d = instPostDay(it, info, no);
       if(d > T) break;
       if(DB.transactions.some(t=>t.instId===it.id && t.instNo===no)) continue;
       const rec = { cat: it.cat || '不計統計', date: n2d(d), ts: Date.now() + no, currency: 'TWD', item: (it.name || '分期') + ' 分期 ' + no + '/' + n,
@@ -5101,7 +5108,7 @@ function renderCcDates(){
     return `<div class="setting-row cc-date-row"><span class="cc-name">${escH(c)}</span>
       <label>結帳<input type="number" inputmode="numeric" min="1" max="31" data-cc="${i}" data-k="stmt" value="${escH(v.stmt||'')}" placeholder="—"></label>
       <label>繳款<input type="number" inputmode="numeric" min="1" max="31" data-cc="${i}" data-k="due" value="${escH(v.due||'')}" placeholder="—"></label></div>`;
-  }).join('') + '<div class="text-muted" style="margin-top:6px">填了就會自動算每期帳單、繳款日前 3 天提醒，分期也會在結帳日自動記。</div>';
+  }).join('') + '<div class="text-muted" style="margin-top:6px">填了就會自動算每期帳單、繳款日前 3 天提醒，分期會在每期帳單週期一開始自動記（跟銀行一樣）。</div>';
   el.querySelectorAll('input[data-cc]').forEach(inp=>{
     inp.onchange = ()=>{
       const card = s.creditCards[+inp.dataset.cc], v = Math.round(Number(inp.value));
@@ -5227,7 +5234,7 @@ function openInstForm(id, card){
       <div class="fld"><label>分幾期</label><input class="in" id="if-periods" inputmode="numeric" value="${escH(f.periods)}"></div></div>`;
     h += `<div class="two"><div class="fld"><label>已經出帳幾期</label><input class="in" id="if-paidBefore" inputmode="numeric" value="${escH(f.paidBefore)}"></div>
       <div class="fld"><label>下一期在幾月的帳單</label><input class="in" type="month" id="if-firstYm" value="${escH(f.firstYm)}"></div></div>`;
-    h += `<div class="hint" style="margin:-6px 2px 12px">已經出帳的期數<b>不會補記</b>。之後每一期會在那個月的結帳日自動記一筆（算支出、加到這張卡的未繳）。</div>`;
+    h += `<div class="hint" style="margin:-6px 2px 12px">已經出帳的期數<b>不會補記</b>。之後每一期在那期帳單週期一開始（上期結帳日隔天）自動記一筆，跟銀行一樣（算支出、加到這張卡的未繳）。</div>`;
     h += `<div class="fld"><label>除不盡的零頭放在</label><div class="seg"><button type="button" data-rem="first" class="${f.rem!=='last'?'on':''}">第一期</button><button type="button" data-rem="last" class="${f.rem==='last'?'on':''}">最後一期</button></div><div class="hint" id="if-split"></div></div>`;
     h += `<div class="two"><div class="fld"><label>記帳類別</label><select class="in" id="if-cat">${Rent.catOptions(f.cat || '不計統計')}</select></div><div class="fld" id="if-sub-wrap"></div></div>`;
     h += `<div class="fld"><label>備註（選填）</label><input class="in" id="if-note" value="${escH(f.note)}"></div>`;
@@ -5305,7 +5312,7 @@ function instHint(){
   const ym = firstStmtYm(document.getElementById('tx-date').value || localToday(), info);
   const a1 = splitAmount(t,n,1,'TWD',_instRem), aN = splitAmount(t,n,n,'TWD',_instRem), mid = splitAmount(t,n,Math.min(2,n),'TWD',_instRem);
   el.textContent = (a1===aN ? '每期 ' + cmoney(a1,'TWD') : (_instRem==='last' ? '每期 ' + cmoney(mid,'TWD') + '，最後一期 ' + cmoney(aN,'TWD') : '第一期 ' + cmoney(a1,'TWD') + '，之後每期 ' + cmoney(mid,'TWD'))) +
-    `。第一期在 ${+ym.slice(5)} 月帳單（${md(dayIn(ym, info.stmt))} 自動記），每期算支出、加到這張卡的未繳。`;
+    `。第一期在 ${+ym.slice(5)} 月帳單（存檔就記），之後每期在週期一開始自動記，算支出、加到這張卡的未繳。`;
 }
 function saveInstFromForm(){
   const date = document.getElementById('tx-date').value, curr = document.getElementById('tx-curr').value, card = document.getElementById('tx-pay').value;
