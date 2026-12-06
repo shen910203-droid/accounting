@@ -640,6 +640,9 @@ body[data-page="rent"] .fab{display:none}
 .sub-chip{height:34px;padding:0 13px;border-radius:17px;background:var(--card2);border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--mut)}
 .sub-chip.on{background:color-mix(in srgb,var(--c1) 18%,transparent);border-color:var(--c1);color:var(--c1)}
 .sub-chip.sub-add{border-style:dashed;background:transparent;color:var(--c1)}
+#fuel-box{margin:-4px 0 14px}
+#fuel-box .fuel-paste{width:100%;height:44px;border-style:dashed}
+#fuel-hint{margin-top:8px;font-size:12.5px;line-height:1.5}
 #cat-breakdown{margin-top:12px}
 .cb-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}
 .cb-row .cat-ic{width:26px;height:26px;border-radius:8px}
@@ -659,7 +662,7 @@ body[data-page="rent"] .fab{display:none}
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.14 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.15 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -686,7 +689,7 @@ body[data-page="rent"] .fab{display:none}
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.14 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.15 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -5351,6 +5354,99 @@ function saveInstFromForm(){
     try{ renderCardsOverview(); renderCcDates(); }catch(e){ console.error('信用卡：', e); }
     return r;
   };
+})();
+// ════════════════════════════════════════
+// Pro13.15：從送貨 App（ParcelPay）貼上加油紀錄
+// ════════════════════════════════════════
+// 送貨 App 記完加油按「複製到記帳」，剪貼簿會是一行：
+//   記帳加油 {"v":1,"id":"…","date":"YYYY-MM-DD","amount":65.2,"currency":"AUD","liters":45.2,"note":"…"}
+// 這裡在「記一筆」按「⛽ 貼上加油」→ 讀剪貼簿 → 填好表單（幣別、金額、日期、類別、說明、備註、帳戶），使用者檢查後按儲存。
+// 存檔的明細會帶 fuelId；同一筆加油再貼一次會擋下。帳戶/類別/小類記在 settings.fuelPref，下次預設一樣。
+
+const FUEL_TAG = '記帳加油';
+let _fuelPending = null;   // 這次表單是從哪一筆加油貼上的
+
+function parseFuelClip(text){
+  const s = String(text || '').trim();
+  const at = s.indexOf(FUEL_TAG); if(at < 0) return null;
+  const j = s.indexOf('{', at); if(j < 0) return null;
+  let o; try{ o = JSON.parse(s.slice(j, s.lastIndexOf('}') + 1)); }catch(e){ return null; }
+  const amount = Math.round(Number(o.amount) * 100) / 100;
+  const cur = String(o.currency || 'AUD').toUpperCase();
+  if(!o.id || !/^\d{4}-\d{2}-\d{2}$/.test(o.date || '') || !(amount > 0) || (cur !== 'AUD' && cur !== 'TWD')) return null;
+  const liters = Number(o.liters);
+  return { id: String(o.id), date: o.date, amount, currency: cur, liters: liters > 0 ? liters : 0, note: String(o.note || '').trim() };
+}
+
+function fuelUsed(id){ return DB.transactions.some(t => t.fuelId === id); }
+
+// 預設類別：上次用的 > 有「油錢」小類的大類 > 交通 > 不動
+function fuelDefaults(){
+  const p = (DB.settings && DB.settings.fuelPref) || {}, cats = DB.settings.categories || [];
+  let cat = cats.includes(p.cat) ? p.cat : '';
+  if(!cat) cat = cats.find(c => subsOf(c).includes('油錢')) || (cats.includes('交通') ? '交通' : '');
+  let sub = p.cat === cat && subsOf(cat).includes(p.sub) ? p.sub : (subsOf(cat).includes('油錢') ? '油錢' : '');
+  return { acct: p.acct || '', cat, sub };
+}
+
+async function pasteFuel(){
+  if(_editIdx !== null) return;
+  let text = '';
+  try{ if(navigator.clipboard && navigator.clipboard.readText) text = await navigator.clipboard.readText(); }catch(e){ text = ''; }
+  let f = parseFuelClip(text);
+  if(!f){
+    const typed = prompt('讀不到剪貼簿（或內容不是加油紀錄）。\n請先在送貨 App 按「複製到記帳」，再長按這裡貼上：', '');
+    if(typed === null) return;
+    f = parseFuelClip(typed);
+    if(!f){ alert('這不是送貨 App 複製的加油紀錄，沒有填入任何東西。'); return; }
+  }
+  if(fuelUsed(f.id)){ alert(`${f.date} 這筆加油（${f.currency==='AUD'?'A$':'NT$'}${f.amount}）已經記過了，不會重複記。`); return; }
+  fillFuelForm(f);
+}
+
+function fillFuelForm(f){
+  const d = fuelDefaults(), set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  set('tx-curr', f.currency); onTxCurrChange();
+  const pay = document.getElementById('tx-pay');
+  const ok = v => v && [...pay.options].some(o => o.value === v) && acctCurrency(v) === f.currency;
+  if(ok(d.acct)) pay.value = d.acct;
+  else if(pay.value && pay.value.startsWith('__')){ const first = [...pay.options].find(o => !o.value.startsWith('__') && acctCurrency(o.value) === f.currency); if(first) pay.value = first.value; }
+  onTxPayChange();
+  set('tx-date', f.date);
+  set('tx-amt', f.amount);
+  document.getElementById('tx-stat').checked = true; onTxStatChange();
+  if(d.cat){ const c = document.getElementById('tx-cat'); c.value = d.cat; c.dispatchEvent(new Event('change')); }
+  renderSubChips(d.sub);
+  set('tx-item', '加油');
+  set('tx-note', [f.liters ? f.liters + 'L' : '', f.note].filter(Boolean).join(' · '));
+  _fuelPending = f;
+  const h = document.getElementById('fuel-hint');
+  if(h){ h.textContent = `已填入送貨 App 的加油：${f.date} ${f.currency==='AUD'?'A$':'NT$'}${f.amount}${f.liters ? '（' + f.liters + 'L）' : ''}。檢查帳戶後按儲存。`; h.style.display = ''; }
+}
+
+// 「記一筆」加按鈕；新增時顯示，編輯時藏起來
+(function(){
+  const anchor = document.getElementById('tx-edit-hint'); if(!anchor) return;
+  const box = document.createElement('div'); box.id = 'fuel-box';
+  box.innerHTML = '<button type="button" class="btn btn-ghost fuel-paste" onclick="pasteFuel()">⛽ 貼上加油（送貨 App）</button><div class="text-muted" id="fuel-hint" style="display:none"></div>';
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  const reset = () => { _fuelPending = null; box.style.display = ''; const h = document.getElementById('fuel-hint'); if(h){ h.style.display = 'none'; h.textContent = ''; } };
+  if(typeof openTxModal === 'function'){ const o = openTxModal; openTxModal = function(){ const r = o.apply(this, arguments); reset(); return r; }; }
+  if(typeof editTx === 'function'){ const o = editTx; editTx = function(){ const r = o.apply(this, arguments); box.style.display = 'none'; _fuelPending = null; return r; }; }
+  // 存檔：新記的明細標上 fuelId，記住這次的帳戶/類別/小類
+  if(typeof saveTx === 'function'){ const o = saveTx; saveTx = function(){
+    const f = _fuelPending, n0 = DB.transactions.length, editing = _editIdx !== null;
+    if(f && !editing && fuelUsed(f.id)){ alert('這筆加油已經記過了，不會重複記。'); return; }
+    const r = o.apply(this, arguments);
+    if(f && !editing && DB.transactions.length > n0){
+      const added = DB.transactions.slice(n0);
+      added.forEach(t => { t.fuelId = f.id; });
+      const main = added[0];
+      DB.settings.fuelPref = { acct: main.payMethod || '', cat: main.cat || '', sub: main.sub || '' };
+      _fuelPending = null; save();
+    }
+    return r;
+  }; }
 })();
 
 // ════════════════════════════════════════
