@@ -662,7 +662,7 @@ body[data-page="rent"] .fab{display:none}
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro13.16 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro13.17 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -689,7 +689,7 @@ body[data-page="rent"] .fab{display:none}
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro13.16 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro13.17 · TWD / AUD</small></div>
   </div>
   <nav class="tabs">
     <button data-page="overview" class="on" onclick="showPage('overview')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
@@ -5356,15 +5356,19 @@ function saveInstFromForm(){
   };
 })();
 // ════════════════════════════════════════
-// Pro13.15：從送貨 App（ParcelPay）貼上加油紀錄
+// Pro13.15：從送貨 App（ParcelPay）貼上加油紀錄；13.17 起也能貼上發薪入帳
 // ════════════════════════════════════════
+// 發薪（13.17）：送貨 App「發薪入帳」裡已入帳的那筆按「複製到記帳」：
+//   記帳收入 {"v":1,"id":"…","week":"YYYY-MM-DD","date":"YYYY-MM-DD","amount":1234.5,"currency":"AUD","note":"…"}
+// 填成收入（薪資），明細帶 payId 防重複；存入帳戶記在 settings.payPref。
 // 送貨 App 記完加油按「複製到記帳」，剪貼簿會是一行：
 //   記帳加油 {"v":1,"id":"…","date":"YYYY-MM-DD","amount":65.2,"currency":"AUD","liters":45.2,"note":"…"}
 // 這裡在「記一筆」按「⛽ 貼上加油」→ 讀剪貼簿 → 填好表單（幣別、金額、日期、類別、說明、備註、帳戶），使用者檢查後按儲存。
 // 存檔的明細會帶 fuelId；同一筆加油再貼一次會擋下。帳戶/類別/小類記在 settings.fuelPref，下次預設一樣。
 
-const FUEL_TAG = '記帳加油';
+const FUEL_TAG = '記帳加油', PAY_TAG = '記帳收入';
 let _fuelPending = null;   // 這次表單是從哪一筆加油貼上的
+let _payPending = null;    // 這次表單是從哪一筆發薪貼上的
 
 function parseFuelClip(text){
   const s = String(text || '').trim();
@@ -5378,7 +5382,20 @@ function parseFuelClip(text){
   return { id: String(o.id), date: o.date, amount, currency: cur, liters: liters > 0 ? liters : 0, note: String(o.note || '').trim() };
 }
 
+function parsePayClip(text){
+  const s = String(text || '').trim();
+  const at = s.indexOf(PAY_TAG); if(at < 0) return null;
+  const j = s.indexOf('{', at); if(j < 0) return null;
+  let o; try{ o = JSON.parse(s.slice(j, s.lastIndexOf('}') + 1)); }catch(e){ return null; }
+  const amount = Math.round(Number(o.amount) * 100) / 100;
+  const cur = String(o.currency || 'AUD').toUpperCase();
+  const okD = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+  if(!o.id || !okD(o.date) || !(amount > 0) || (cur !== 'AUD' && cur !== 'TWD')) return null;
+  return { id: String(o.id), date: o.date, week: okD(o.week) ? o.week : '', amount, currency: cur, note: String(o.note || '').trim() };
+}
+
 function fuelUsed(id){ return DB.transactions.some(t => t.fuelId === id); }
+function payUsed(id){ return DB.transactions.some(t => t.payId === id); }
 
 // 預設類別：上次用的 > 有「油錢」小類的大類 > 交通 > 不動
 function fuelDefaults(){
@@ -5389,19 +5406,45 @@ function fuelDefaults(){
   return { acct: p.acct || '', cat, sub };
 }
 
+// 讀剪貼簿：加油或發薪，自動判斷
 async function pasteFuel(){
   if(_editIdx !== null) return;
   let text = '';
   try{ if(navigator.clipboard && navigator.clipboard.readText) text = await navigator.clipboard.readText(); }catch(e){ text = ''; }
-  let f = parseFuelClip(text);
-  if(!f){
-    const typed = prompt('讀不到剪貼簿（或內容不是加油紀錄）。\n請先在送貨 App 按「複製到記帳」，再長按這裡貼上：', '');
+  let f = parseFuelClip(text), py = f ? null : parsePayClip(text);
+  if(!f && !py){
+    const typed = prompt('讀不到剪貼簿（或內容不是送貨 App 的加油／發薪）。\n請先在送貨 App 按「複製到記帳」，再長按這裡貼上：', '');
     if(typed === null) return;
-    f = parseFuelClip(typed);
-    if(!f){ alert('這不是送貨 App 複製的加油紀錄，沒有填入任何東西。'); return; }
+    f = parseFuelClip(typed); py = f ? null : parsePayClip(typed);
+    if(!f && !py){ alert('這不是送貨 App 複製的加油或發薪紀錄，沒有填入任何東西。'); return; }
   }
-  if(fuelUsed(f.id)){ alert(`${f.date} 這筆加油（${f.currency==='AUD'?'A$':'NT$'}${f.amount}）已經記過了，不會重複記。`); return; }
-  fillFuelForm(f);
+  const sym = c => c==='AUD' ? 'A$' : 'NT$';
+  if(f){
+    if(fuelUsed(f.id)){ alert(`${f.date} 這筆加油（${sym(f.currency)}${f.amount}）已經記過了，不會重複記。`); return; }
+    fillFuelForm(f);
+  } else {
+    if(payUsed(py.id)){ alert(`${py.date} 這筆發薪（${sym(py.currency)}${py.amount}）已經記過了，不會重複記。`); return; }
+    fillPayForm(py);
+  }
+}
+
+function fillPayForm(pyr){
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  set('tx-curr', pyr.currency); onTxCurrChange();
+  set('tx-pay', '__income__'); onTxPayChange();
+  const acc = document.getElementById('tx-income-acc'), pref = ((DB.settings && DB.settings.payPref) || {}).acct;
+  const ok = v => v && [...acc.options].some(o => o.value === v) && acctCurrency(v) === pyr.currency;
+  if(ok(pref)) acc.value = pref;
+  else { const bank = [...acc.options].find(o => acctCurrency(o.value) === pyr.currency && !/現金/.test(o.value)); if(bank) acc.value = bank.value; }
+  set('tx-date', pyr.date);
+  set('tx-income-amt', pyr.amount);
+  set('tx-income-cat', '薪資');
+  const md2 = d => (+d.slice(5,7)) + '/' + (+d.slice(8,10));
+  set('tx-income-item', '送貨薪資' + (pyr.week ? '（' + md2(pyr.week) + ' 那週）' : ''));
+  set('tx-note', pyr.note);
+  _fuelPending = null; _payPending = pyr;
+  const h = document.getElementById('fuel-hint');
+  if(h){ h.textContent = `已填入送貨 App 的發薪：${pyr.date} ${pyr.currency==='AUD'?'A$':'NT$'}${pyr.amount}。檢查存入帳戶後按儲存。`; h.style.display = ''; }
 }
 
 function fillFuelForm(f){
@@ -5419,7 +5462,7 @@ function fillFuelForm(f){
   renderSubChips(d.sub);
   set('tx-item', '加油');
   set('tx-note', [f.liters ? f.liters + 'L' : '', f.note].filter(Boolean).join(' · '));
-  _fuelPending = f;
+  _fuelPending = f; _payPending = null;
   const h = document.getElementById('fuel-hint');
   if(h){ h.textContent = `已填入送貨 App 的加油：${f.date} ${f.currency==='AUD'?'A$':'NT$'}${f.amount}${f.liters ? '（' + f.liters + 'L）' : ''}。檢查帳戶後按儲存。`; h.style.display = ''; }
 }
@@ -5428,16 +5471,23 @@ function fillFuelForm(f){
 (function(){
   const anchor = document.getElementById('tx-edit-hint'); if(!anchor) return;
   const box = document.createElement('div'); box.id = 'fuel-box';
-  box.innerHTML = '<button type="button" class="btn btn-ghost fuel-paste" onclick="pasteFuel()">⛽ 貼上加油（送貨 App）</button><div class="text-muted" id="fuel-hint" style="display:none"></div>';
+  box.innerHTML = '<button type="button" class="btn btn-ghost fuel-paste" onclick="pasteFuel()">📋 貼上加油／發薪（送貨 App）</button><div class="text-muted" id="fuel-hint" style="display:none"></div>';
   anchor.parentNode.insertBefore(box, anchor.nextSibling);
-  const reset = () => { _fuelPending = null; box.style.display = ''; const h = document.getElementById('fuel-hint'); if(h){ h.style.display = 'none'; h.textContent = ''; } };
+  const reset = () => { _fuelPending = null; _payPending = null; box.style.display = ''; const h = document.getElementById('fuel-hint'); if(h){ h.style.display = 'none'; h.textContent = ''; } };
   if(typeof openTxModal === 'function'){ const o = openTxModal; openTxModal = function(){ const r = o.apply(this, arguments); reset(); return r; }; }
-  if(typeof editTx === 'function'){ const o = editTx; editTx = function(){ const r = o.apply(this, arguments); box.style.display = 'none'; _fuelPending = null; return r; }; }
+  if(typeof editTx === 'function'){ const o = editTx; editTx = function(){ const r = o.apply(this, arguments); box.style.display = 'none'; _fuelPending = null; _payPending = null; return r; }; }
   // 存檔：新記的明細標上 fuelId，記住這次的帳戶/類別/小類
   if(typeof saveTx === 'function'){ const o = saveTx; saveTx = function(){
-    const f = _fuelPending, n0 = DB.transactions.length, editing = _editIdx !== null;
+    const f = _fuelPending, pyr = _payPending, n0 = DB.transactions.length, editing = _editIdx !== null;
     if(f && !editing && fuelUsed(f.id)){ alert('這筆加油已經記過了，不會重複記。'); return; }
+    if(pyr && !editing && payUsed(pyr.id)){ alert('這筆發薪已經記過了，不會重複記。'); return; }
     const r = o.apply(this, arguments);
+    if(pyr && !editing && DB.transactions.length > n0){
+      const added = DB.transactions.slice(n0);
+      added.forEach(t => { t.payId = pyr.id; });
+      if(added[0].cat === '收入') DB.settings.payPref = { acct: added[0].payMethod || '' };
+      _payPending = null; save();
+    }
     if(f && !editing && DB.transactions.length > n0){
       const added = DB.transactions.slice(n0);
       added.forEach(t => { t.fuelId = f.id; });
