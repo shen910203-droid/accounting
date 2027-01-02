@@ -959,7 +959,7 @@ button:not(:disabled),select,summary,.tx-row{cursor:pointer}.btn:not(:disabled):
 #page-settings.active{display:grid;grid-template-columns:250px minmax(0,640px);column-gap:56px;grid-template-rows:auto auto repeat(18,auto) 1fr;align-items:start}#page-settings>.ptitle,#page-settings>.set-ver{grid-column:1/-1}#set-ver{margin:0 0 10px}
 #page-settings>.set-h{grid-column:1;font-size:14px;font-weight:400;color:var(--mut);margin:18px 0 6px}#page-settings>.card.fold{display:contents}
 #page-settings .card.fold>.fold-head.fold-head{grid-column:1;min-height:42px;padding:0 12px;margin:0 0 2px -12px;border-radius:10px;font-size:16px;line-height:1.35}#page-settings .card.fold>.fold-head:hover{background:rgba(255,255,255,.05)}#page-settings .card.fold:not(.collapsed)>.fold-head{background:var(--up2)}#page-settings .card.fold>.fold-head::after{display:none}
-#page-settings .card-b{grid-column:2;grid-row:3/-1;padding-top:14px;min-width:0}.dk-t{display:block;font-size:20px;font-weight:700;margin:4px 0 14px;min-height:30px}.dk-t+.sortbar:not(:has(.on)){margin-top:-48px}
+#page-settings .card-b{grid-column:2;grid-row:3/-1;min-width:0;position:sticky;top:80px;max-height:calc(100vh - 130px);overflow-y:auto;box-sizing:border-box;margin:0 -16px;padding:16px 16px 20px}.dk-t{display:block;font-size:20px;font-weight:700;margin:4px 0 14px;min-height:30px}.dk-t+.sortbar:not(:has(.on)){margin-top:-48px}
 /* 右邊滑出 */
 .modal-overlay,.rp.ov{align-items:stretch;justify-content:flex-end;padding:0;background:rgba(8,8,7,.5)}
 .modal,#modal-tx .modal,.rp .sheet{width:var(--dw);max-width:none;height:100%;max-height:none;margin:0;border-radius:0;border-left:1px solid var(--line2);padding:22px 28px 0;box-shadow:-18px 0 40px rgba(0,0,0,.28);transform:translateX(56px);transition:transform .3s var(--sheet)}.rp .sheet{padding-bottom:0}.rp .sheet .acts{bottom:0;padding-bottom:22px}.modal::before,.rp .grab{display:none}
@@ -983,7 +983,7 @@ button:not(:disabled),select,summary,.tx-row{cursor:pointer}.btn:not(:disabled):
 <div id="pin-lock">
   <div class="pin-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
   <div class="pin-title">Expense Manager</div>
-  <div class="pin-subtitle">v.Pro15.0 · TWD / AUD</div>
+  <div class="pin-subtitle">v.Pro15.1 · TWD / AUD</div>
   <div class="pin-label" id="pin-label">請輸入密碼</div>
   <div class="pin-dots" id="pin-dots">
     <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
@@ -1010,7 +1010,7 @@ button:not(:disabled),select,summary,.tx-row{cursor:pointer}.btn:not(:disabled):
 <header class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z"/><path d="M14.4 9.2c-.5-.8-1.4-1.2-2.4-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.4 4.9 4 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.4-2.6-1.3M12 6.6v1.4M12 15.7v1.5"/></svg></div>
-    <div><b>Expense Manager</b><small>v.Pro15.0 · TWD / AUD</small></div>
+    <div><b>Expense Manager</b><small>v.Pro15.1 · TWD / AUD</small></div>
   </div>
   <div id="sync-status" class="sync"><i class="dot"></i><span>載入中</span></div>
 </header>
@@ -6690,6 +6690,7 @@ const inboxOpen = () => DB.inbox.filter(x=>x.st==='new' || x.st==='hold');
 const D_TYPES = { expense:'花費', income:'收入', transfer:'轉帳', fx:'換匯', cardfee:'繳卡費', refund:'退款', repay:'還款', installment:'分期', deposit:'付押金', depositback:'退押金', bill:'繳費', todo:'待辦', todo_update:'改待辦', doc:'文件', due:'到期事項', policy:'保單' };
 const D_FORM = ['doc','due','policy'];   // 要打開完整表單確認的
 const D_MONEY = ['expense','income','transfer','fx','cardfee','refund','repay','installment','deposit','depositback','bill'];
+const D_PAY = ['expense','refund','deposit','bill'];   // 帳戶可以是信用卡的
 const incomeCats = () => [...document.getElementById('tx-income-cat').options].map(o=>o.value);
 const numD = v => v==null || v==='' ? 0 : typeof v==='number' ? v : numIn(String(v).replace(/[^\d.,-]/g, ''));
 const dCur = d => d.type==='fx' ? (acctCurrency(d.from)||'TWD') : ['cardfee','installment'].includes(d.type) ? 'TWD' : d.currency==='AUD' ? 'AUD' : 'TWD';
@@ -6705,7 +6706,7 @@ function aiGuide(){
 {"v":1,"items":[ 一件事一個物件 ]}
 
 每個物件都要有：
-- "id"：不重複的英數字，例如 "${localToday().replace(/-/g,'')}-1"。修改同一件事時要用新的 id
+- "id"：不重複的英數字，用「日期-時間-序號」，例如 "${localToday().replace(/-/g,'')}-1530-1"。修改同一件事時要用新的 id
 - "type"：下面其中一種
 - "date"：YYYY-MM-DD，今天是 ${localToday()}
 - "ask"：你不確定、需要我補充的地方（沒有就省略）
@@ -6713,13 +6714,16 @@ function aiGuide(){
 金額只寫數字。幣別 "currency" 只有 "TWD" 或 "AUD"，兩種不能加在一起。名稱一定要用下面清單裡的，不確定就空著並寫在 ask，不要自己編。
 
 type 和要填的欄位：
-- expense 花費：item, currency, amount（整筆總金額）, account, category, sub。朋友先付時填 payer（朋友名字）、account 空著。要跟朋友分時加 split：[{"name":"朋友","amount":他的份,"paid":true 或 false,"to":"已還的錢存進哪個帳戶"}]，我的份 = amount 減掉 split 的合計，不要另外列我自己。折扣、手續費先算進 amount，寫在 note
+- expense 花費：item, currency, amount, account, category, sub。折扣、手續費先算進 amount，寫在 note
+  付款：account 填實際付錢的帳戶，刷卡就填信用卡的名稱，只填一個。不要另外寫 card，也不要因為刷卡多加一筆 cardfee。朋友先付時填 payer（朋友名字）、account 空著
+  跟朋友分：加 split：[{"name":"朋友","amount":那個人的份,"paid":true 或 false,"to":"帳戶"}]。amount 是先付的人付出去的總金額，我的份 = amount 減掉 split 的合計，不要另外列我自己
+  paid 只代表「我先付了，那個人已經把錢還給我」，這時 to 填錢存進哪個帳戶；還沒還我就填 false、to 空著。朋友當場自己付給店家的，不要算進 amount，也不要寫進 split
 - income 收入：item, currency, amount, account, incomeCat
 - transfer 同幣別轉帳：currency, amount, from, to
 - fx 換匯：from, out（轉出金額）, to, in（實際收到）
-- cardfee 繳卡費：card, from, amount（實際繳的）, off（折抵多少，沒有就 0）, month（帳單月份 YYYY-MM）
-- refund 退款：currency, amount, account, item（原本買什麼）
-- repay 朋友還我或我還朋友：friend, currency, amount, account
+- cardfee 繳卡費（只有我說要繳信用卡帳單時才用）：card, from, amount（實際繳的）, off（折抵多少，沒有就 0）, month（帳單月份 YYYY-MM）
+- refund 退款：currency, amount, account（退到哪裡，退回信用卡就填卡的名稱）, item（原本買什麼）
+- repay 還清欠款：friend, direction（"in" 是朋友還我，"out" 是我還朋友，一定要填）, currency, amount, account（我這邊收錢或付錢的帳戶）
 - installment 信用卡分期：card, item, amount（總金額）, periods, category
 - deposit 付押金：item, currency, amount, account
 - depositback 退押金：item, currency, amount（實際退多少）, account
@@ -6756,12 +6760,14 @@ function cleanDraft(x){
   ['note','ask'].forEach(k=>{ const v = strD(x[k], 600); if(v) d[k] = v; }); if(bad) d.ask = [d.ask, bad].filter(Boolean).join('；');
   ['date','due','start','end'].forEach(k=>{ const v = dateD(x[k]); if(v) d[k] = v; }); if(D_MONEY.includes(d.type) && !d.date && !strD(x.date)) d.date = localToday();
   ['amount','out','in','off','periods','premium','every'].forEach(k=>{ if(x[k]!=null && x[k]!=='') d[k] = numD(x[k]); });
+  if(d.type==='repay'){ const v = strD(x.direction||x.dir, 20); d.dir = /^in$|還我$/i.test(v) ? 'in' : /^out$|^我還/i.test(v) ? 'out' : ''; }
+  if(D_PAY.includes(d.type) && d.card && (!d.account || d.account===d.card)){ d.account = d.card; delete d.card; }   // 刷卡：卡名就是付款帳戶
   d.life = x.life===true; d.pri = /重要|1|high/i.test(strD(x.pri)) ? 1 : 0;
   d.currency = /aud|澳/i.test(d.currency||'') ? 'AUD' : /twd|台|臺/i.test(d.currency||'') ? 'TWD' : acctCurrency(d.account)||'TWD';
   ['account','from','to'].forEach(k=>{ if(d[k]==='現金' && d.currency==='AUD' && d.type!=='fx') d[k] = '現金（AUD）'; if(d[k]==='現金（TWD）') d[k] = '現金'; });
   if(Array.isArray(x.split)) d.split = x.split.slice(0,40).map(s=>({ name:strD(s && s.name, 60), amount:numD(s && s.amount), paid:!!(s && s.paid===true), to:strD(s && s.to, 60) })).filter(s=>s.name || s.amount);
   if(Array.isArray(x.covers)) d.covers = x.covers.slice(0,40).map(c=>({ cat:strD(c && c.cat, 40)||coverCats()[0], unit:COVER_UNITS.some(u=>u[0]===(c && c.unit)) ? c.unit : 'once', amount:numD(c && c.amount), note:strD(c && c.note) }));
-  guessLinks(d); const id = strD(x.id, 80); return { id:id || 'h' + hashS(JSON.stringify(d)), d };
+  guessLinks(d); const id = strD(x.id, 80); return { id:id || 'h' + hashS(JSON.stringify(d)), h:hashS(JSON.stringify({ ...x, id:0 })), d };
 }
 function hashS(s){ let a = 5381, b = 52711; for(let i=0; i<s.length; i++){ const c = s.charCodeAt(i); a = (a*33 ^ c)>>>0; b = (b*31 + c)>>>0; } return a.toString(36) + b.toString(36); }
 // 名稱對得上的先連好；對不上就留給使用者選
@@ -6773,7 +6779,9 @@ function guessLinks(d){
   if(d.type==='cardfee' && !/^\d{4}-\d{2}$/.test(d.month||'')){ const b = d.card && cardBill(d.card); d.month = b ? b.st.ym : ''; }
 }
 function takeDrafts(text){
-  const L = parseDrafts(text), have = new Set(DB.inbox.map(x=>x.id)); let n = 0, dup = 0; L.forEach(x=>{ if(have.has(x.id)){ dup++; return; } have.add(x.id); DB.inbox.push({ id:x.id, st:'new', at:Date.now(), d:x.d }); n++; });
+  const L = parseDrafts(text), have = new Map(DB.inbox.map(x=>[x.id, x.h])); let n = 0, dup = 0;
+  L.forEach(x=>{ let id = x.id; if(have.get(id) && have.get(id)!==x.h) id += '-' + x.h;   // 編號一樣、內容不同，是另一件事
+    if(have.has(id)){ dup++; return; } have.set(id, x.h); DB.inbox.push({ id, h:x.h, st:'new', at:Date.now(), d:x.d }); n++; });
   if(n){ save(); renderAll(); } return { n, dup };
 }
 
@@ -6781,6 +6789,7 @@ function takeDrafts(text){
 function checkDraft(d){
   const E = [], cur = dCur(d), acct = (k, n) => { if(!d[k]) E.push(`還沒選${n}`); else if(!acctCurrency(d[k])) E.push(`沒有「${d[k]}」這個帳戶`); else if(acctCurrency(d[k])!==cur) E.push(`「${d[k]}」不是${curN[cur]}帳戶`); }, amt = (v, n) => { if(!(num(v)>0)) E.push(`還沒填${n||'金額'}`); else if(cur==='TWD' && Math.round(num(v))!==num(v)) E.push('台幣金額要是整數'); }, cat = () => { if(!d.category) E.push('還沒選類別'); else if(!isCat(d.category) && d.category!=='不計統計') E.push(`沒有「${d.category}」這個類別`); };
   if(D_MONEY.includes(d.type) && !d.date) E.push('日期不對');
+  if(D_PAY.includes(d.type) && d.card) E.push(`「${d.account}」和「${d.card}」只能選一個付款`);
   if(d.type==='expense'){ amt(d.amount); const sp = d.split||[], sum = round2(sp.reduce((x,s)=>x+num(s.amount), 0)); sp.forEach(s=>{ if(!s.name) E.push('分帳的人沒有名字'); if(!(num(s.amount)>0)) E.push(`「${s.name||'朋友'}」的份沒有金額`); else if(cur==='TWD' && Math.round(s.amount)!==s.amount) E.push('台幣金額要是整數'); if(s.paid && !d.payer && acctCurrency(s.to)!==cur) E.push(`「${s.name}」已還的錢存進哪個帳戶？`); }); if(sum > num(d.amount)+0.005) E.push('分帳加起來比總金額多');
     const mine = round2(num(d.amount)-sum); if(d.payer){ if(!(mine>0)) E.push('朋友先付時，我的份要大於 0'); } else acct('account','付款帳戶'); if(mine>0) cat(); }
   else if(d.type==='income'){ amt(d.amount); acct('account','存入帳戶'); if(DB.settings.creditCards.includes(d.account)) E.push('收入不能存進信用卡'); if(!incomeCats().includes(d.incomeCat)) E.push('還沒選收入類別'); }
@@ -6788,7 +6797,7 @@ function checkDraft(d){
   else if(d.type==='fx'){ const a = acctCurrency(d.from), b = acctCurrency(d.to); if(!(num(d.out)>0) || !(num(d.in)>0)) E.push('轉出和收到的金額都要填'); if(!a || !b) E.push('還沒選兩邊的帳戶'); else if(a===b) E.push('換匯要在台幣和澳幣帳戶之間'); if([d.from,d.to].some(x=>DB.settings.creditCards.includes(x))) E.push('換匯不能用信用卡'); }
   else if(d.type==='cardfee'){ if(!DB.settings.creditCards.includes(d.card)) E.push('還沒選信用卡'); if(!(num(d.amount)>0) && !(num(d.off)>0)) E.push('還沒填金額'); if([d.amount,d.off].some(v=>v && Math.round(num(v))!==num(v))) E.push('台幣金額要是整數'); if(num(d.off)<0 || num(d.amount)<0) E.push('金額不能是負的'); if(num(d.amount)>0) acct('from','扣款帳戶'); if(DB.settings.creditCards.includes(d.from)) E.push('卡費要從銀行或現金繳'); if(d.card && !ccInfoOf(d.card)) E.push(`「${d.card}」還沒設定結帳日`); else if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.month||'')) E.push('還沒選是哪個月的帳單'); }
   else if(d.type==='refund'){ amt(d.amount); acct('account','退到哪個帳戶'); const o = d.orig && DB.transactions.find(t=>txKey(t)===d.orig); if(!o) E.push('還沒選是哪一筆消費的退款'); else { if((o.currency||'TWD')!==cur) E.push('幣別和原本那筆不同'); if(num(d.amount) > Number(o.amount)-refundedSum(o)+0.005) E.push(`最多只能退 ${cmoney(Number(o.amount)-refundedSum(o), cur)}`); if(d.date && d.date<o.date) E.push('退款日期比消費日期早'); } }
-  else if(d.type==='repay'){ amt(d.amount); acct('account','帳戶'); if(DB.settings.creditCards.includes(d.account)) E.push('還款不能用信用卡'); const g = settleGroups().find(x=>x.who===d.friend && x.curr===cur); if(!g || !g.net) E.push(`和「${d.friend||'朋友'}」沒有還沒結清的${curN[cur]}`); else if(num(d.amount) > Math.abs(g.net)+0.005) E.push(`最多 ${cmoney(Math.abs(g.net), cur)}`); else if(!settleOneWay(g) && Math.abs(num(d.amount)-Math.abs(g.net))>0.005) E.push(`你們互相有欠，要一次結清 ${cmoney(Math.abs(g.net), cur)}`); }
+  else if(d.type==='repay'){ amt(d.amount); acct('account','帳戶'); if(DB.settings.creditCards.includes(d.account)) E.push('還款不能用信用卡'); const g = settleGroups().find(x=>x.who===d.friend && x.curr===cur); if(!g || !g.net) E.push(`和「${d.friend||'朋友'}」沒有還沒結清的${curN[cur]}`); else if(!d.dir) E.push('還沒選還款方向'); else if((g.net>0)!==(d.dir==='in')) E.push(`方向不對：記錄裡是${g.net>0 ? `「${d.friend}」欠我` : `我欠「${d.friend}」`} ${cmoney(Math.abs(g.net), cur)}`); else if(num(d.amount) > Math.abs(g.net)+0.005) E.push(`最多 ${cmoney(Math.abs(g.net), cur)}`); else if(!settleOneWay(g) && Math.abs(num(d.amount)-Math.abs(g.net))>0.005) E.push(`你們互相有欠，要一次結清 ${cmoney(Math.abs(g.net), cur)}`); }
   else if(d.type==='installment'){ amt(d.amount,'總金額'); if(!DB.settings.creditCards.includes(d.card)) E.push('還沒選信用卡'); else if(!ccInfoOf(d.card)) E.push(`「${d.card}」還沒設定結帳日`); if(!(num(d.periods)>=2 && num(d.periods)<=120 && Math.round(num(d.periods))===num(d.periods))) E.push('分期要 2–120 期'); cat(); }
   else if(d.type==='deposit'){ amt(d.amount); acct('account','付款帳戶'); }
   else if(d.type==='depositback'){ const x = DB.deposits.find(x=>String(x.id)===d.dep && !x.returned); if(!x) E.push('還沒選是哪一筆押金'); else { if((x.currency||'TWD')!==cur) E.push('幣別和押金不同'); if(num(d.amount)<0 || num(d.amount) > Number(x.amount)+0.005) E.push(`最多退 ${cmoney(x.amount, cur)}`); if(num(d.amount) < Number(x.amount)-0.005 && !d.category) E.push('被扣的部分算哪一類？'); } if(num(d.amount)>0) acct('account','存入帳戶'); }
@@ -6865,7 +6874,7 @@ function editDraft(id){
       if(T==='fx') R.push(date, [sel('from','從',[...bankOf('TWD'),...bankOf('AUD')]), { k:'out', l:'轉出金額', t:'num', cur:'AUD' }], [sel('to','到',[...bankOf('TWD'),...bankOf('AUD')]), { k:'in', l:'實際收到', t:'num', cur:'AUD' }]);
       if(T==='cardfee') R.push([sel('card','信用卡',live('creditCards'),1), sel('month','哪個月的帳單',[0,-1,-2].map(k=>{ const m = ymAdd(localToday().slice(0,7), k); return [m, `${m.slice(0,4)} 年 ${+m.slice(5)} 月`]; }))], [{ k:'amount', l:'實際繳多少', t:'num' }, { k:'off', l:'折抵多少', t:'num' }], [sel('from','繳費帳戶',bankOf('TWD')), date]);
       if(T==='refund') R.push(sel('orig','哪一筆消費',refundOpts(f)), [amt('退多少'), date], sel('account','退到哪裡',A(f)));
-      if(T==='repay') R.push(sel('friend','朋友',friendList()), [amt(), date], sel('account','帳戶',B(f)));
+      if(T==='repay') R.push(sel('friend','朋友',friendList()), sel('dir','還款方向',[['in','朋友還我'],['out','我還朋友']],1), [amt(), date], sel('account',f.dir==='in'?'存入帳戶':f.dir==='out'?'付款帳戶':'帳戶',B(f)));
       if(T==='installment') R.push({ k:'item', l:'買什麼' }, [amt('總金額'), { k:'periods', l:'分幾期', t:'num' }], [sel('card','信用卡',live('creditCards')), date], cat(f));
       if(T==='deposit') R.push({ k:'item', l:'說明' }, [amt(), date], sel('account','付款帳戶',A(f)));
       if(T==='depositback') R.push(sel('dep','哪一筆押金',DB.deposits.filter(x=>!x.returned && (x.currency||'TWD')===dCur(f)).map(x=>[String(x.id), `${x.desc||'押金'} ${cmoney(x.amount, dCur(f))}`])), [amt('實際退多少'), date], [sel('account','存入帳戶',B(f)), sel('category','被扣的算哪一類',[...DB.settings.categories,'不計統計'])]);
@@ -6876,7 +6885,7 @@ function editDraft(id){
     change:(k,f,was)=>{ if(k==='currency') ['account','from','to','bill','orig','dep'].forEach(a=>f[a] = ''); if(k==='category') f.sub = ''; },
     grab:(sh,f)=>{ sh.querySelectorAll('[data-dn]').forEach(e=>f.split[+e.dataset.dn].name = e.value.trim()); sh.querySelectorAll('[data-da]').forEach(e=>f.split[+e.dataset.da].amount = numIn(e.value)); sh.querySelectorAll('[data-dp]').forEach(e=>f.split[+e.dataset.dp].paid = e.checked); sh.querySelectorAll('[data-dt]').forEach(e=>f.split[+e.dataset.dt].to = e.value); },
     bind:(sh,f,draw,grab)=>{ const a = sh.querySelector('[data-dadd]'); if(a) a.onclick = ()=>{ grab(); f.split.push({ name:'', amount:0, paid:false, to:'' }); draw(); }; sh.querySelectorAll('[data-dx]').forEach(b=>b.onclick = ()=>{ grab(); f.split.splice(+b.dataset.dx, 1); draw(); }); sh.querySelectorAll('[data-dp]').forEach(b=>b.onchange = ()=>{ grab(); draw(); }); },
-    save:f=>{ ['amount','out','in','off','periods'].forEach(k=>{ if(f[k]!=null && f[k]!=='') f[k] = numD(f[k]); }); f.pri = num(f.pri); if(!f.split.length) delete f.split; delete f.ask; x.d = f; }, done:'草稿已更新' });
+    save:f=>{ ['amount','out','in','off','periods'].forEach(k=>{ if(f[k]!=null && f[k]!=='') f[k] = numD(f[k]); }); f.pri = num(f.pri); if(!f.split.length) delete f.split; if(D_PAY.includes(f.type)) delete f.card; delete f.ask; x.d = f; }, done:'草稿已更新' });
 }
 function draftRows(d){
   const cur = dCur(d), r = (a, b) => b ? `<div class="kv"><span>${a}</span><b>${b}</b></div>` : '', m = v => num(v) || v===0 ? mny(v, cur) : ''; const sp = d.split||[], mine = round2(num(d.amount)-sp.reduce((x,s)=>x+num(s.amount), 0));
@@ -6886,6 +6895,7 @@ function draftRows(d){
   if(d.type==='todo_update'){ const t = byId('todos', d.todo); return r('待辦', escH(t ? t.name : d.name)) + r('動作', { done:'完成', cancel:'取消', later:'延後', edit:'修改' }[d.action]) + r('新名稱', escH(d.newName)) + r('日期', dateS(d.due)); }
   if(d.type==='refund'){ const o = d.orig && DB.transactions.find(t=>txKey(t)===d.orig); return r('退多少', m(d.amount)) + r('原本那筆', o ? escH(`${mdS(o.date)} ${o.item||o.cat}`) : '') + r('退到', escH(d.account)); }
   if(d.type==='policy') return r('保險公司', escH(d.company)) + r('保費', d.premium ? `${mny(d.premium, cur)} ${everyN(d.every||12)}` : '') + (d.covers||[]).map(c=>r(escH(c.cat), `<i class="un">${unitN(c.unit)}</i>${mny(c.amount, cur)}`)).join('');
+  if(d.type==='repay') return r('還款方向', d.dir ? escH(d.dir==='in' ? `${d.friend||'朋友'} 還我` : `我還 ${d.friend||'朋友'}`) : '') + r('金額', m(d.amount)) + r(d.dir==='in'?'存入':d.dir==='out'?'付款':'帳戶', escH(d.account));
   return r('金額', m(d.amount)) + r('折抵', d.off ? m(d.off) : '') + r('帳單', d.month && d.type==='cardfee' ? `${+d.month.slice(5)} 月` : '') + r('期數', d.periods ? `${d.periods} 期` : '') + r('類別', escH(d.type==='income' ? d.incomeCat : d.category)) + r('朋友', escH(d.friend)) + r('從', escH(d.from)) + r('到', escH(d.to)) + r('卡', escH(d.card)) + r('帳戶', escH(d.account)) + r('到期或日期', dateS(d.due)) + r('放在', escH(d.place));
 }
 function renderInbox(){
@@ -7193,7 +7203,7 @@ function dkSettings(){
     const open = DKS.cards.filter(c=>!c.classList.contains('collapsed')); dkOpen(open.find(c=>c!==DKS.cur) || open[0] || DKS.cur || DKS.cards[0]);
   } else if(DKS.cur){ DKS.cur = null; DKS.cards.forEach(c=>c.classList.add('collapsed')); }
 }
-function dkOpen(c){ DKS.cur = c; DKS.cards.forEach(x=>{ if(x.classList.contains('collapsed') !== (x!==c)) x.classList.toggle('collapsed', x!==c); x.firstElementChild.setAttribute('aria-expanded', x===c); }); }
+function dkOpen(c){ if(DKS.cur !== c) c.querySelector('.card-b')?.scrollTo(0, 0); DKS.cur = c; DKS.cards.forEach(x=>{ if(x.classList.contains('collapsed') !== (x!==c)) x.classList.toggle('collapsed', x!==c); x.firstElementChild.setAttribute('aria-expanded', x===c); }); }
 { const mo = new MutationObserver(()=>{ if(isDesk()) dkSettings(); }); DKS.cards.forEach(c=>mo.observe(c, { attributes:true, attributeFilter:['class'] })); }
 
 // ── 接到原本的畫面函式後面 ──
